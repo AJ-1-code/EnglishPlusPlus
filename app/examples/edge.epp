@@ -1,0 +1,43 @@
+an x equals 1.
+if true do
+    an x equals 2.
+    print "inner " plus x.
+stop.
+print "outer " plus x.
+an essay about counter equals header do
+    a total equals 0.
+stop. body do
+    to sum up use numbers do
+        for n in numbers do
+            total equals total plus n.
+            if total is greater than 5 then give back "big " plus total.
+        stop.
+        give back "small " plus total.
+    stop.
+    to me do
+        give back it's total.
+    stop.
+    to reset do
+        it's total equals 0.
+    stop.
+stop. closing do
+    print "counter closed".
+stop.
+a my counter equals essay about counter using nothing.
+print my counter sum up using list of 1, 2, and 1.
+my counter reset.
+print my counter sum up using list of 3, 4, and 5.
+print my counter me.
+a row equals 0.
+while row is less than 3 do
+    row equals row plus 1.
+    for col from 1 to 3 do
+        if col equals 2 then skip.
+        if row equals 2 then leave.
+        print row plus ":" plus col.
+    stop.
+stop.
+a word equals "hello".
+if word contains "ell" and length of word is 5 then print "string ok".
+print item 1 of word.
+a doubles equals list of 1, 2, 4, 8, and 16.

@@ -1,0 +1,13 @@
+
+a word equals "DONUT".
+
+print item 0 of word.
+print item 1 of word.
+print item 2 of word.
+print item 3 of word.
+print item 4 of word.
+
+print length of word.
+
+print item 0 of "HELLO".
+print length of "HELLO".

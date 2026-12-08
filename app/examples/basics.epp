@@ -1,0 +1,54 @@
+(Variables, constants, multi-word names, conditional assignment)
+a power test equals 5.
+the max limit equals 10.
+print power test plus max limit.
+an int equals 1 if true else it equals 0.
+print int.
+an other int equals 1 if false else it equals 0.
+print other int.
+power test equals power test times 2 minus 1.
+print power test.
+try do
+    max limit equals 3.
+stop.
+catch the problem do
+    print "Caught: " plus problem.
+stop.
+try do
+    a boom equals 1 over 0.
+stop.
+catch do
+    print "Caught division by zero safely.".
+stop.
+else do
+    print "never".
+stop.
+try print 1.
+catch print 2.
+else print 3.
+print 2 power 3 plus 1.
+print 27 root 3.
+print 10 modulo 4.
+print "hi" plus " " plus "there" plus 1.
+print cos 4.
+print sin 2.
+
+write 1.
+write " ".
+write 2.
+write " ".
+
+a test equals 0.
+
+while test is less than 1 do
+    a dx equals 3.
+    a dy equals 4.
+    a distance equals dx times dx plus do dy times dy. stop.
+
+    print distance.
+
+    if distance is greater than 10 then
+        print distance.
+
+    test equals test plus 1.
+stop.

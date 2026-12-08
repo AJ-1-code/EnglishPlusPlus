@@ -1,0 +1,28 @@
+
+print "=== EPP TIME TEST ===".
+print "Starting countdown...".
+wait 1000.
+print "3".
+wait 1000.
+print "2".
+wait 1000.
+print "1".
+wait 1000.
+print "GO!".
+
+wait 1000.
+wipe.
+
+print "Testing repeated delays:".
+
+a counter equals 1.
+
+while counter is less than 6 do
+    write counter.
+    write " ".
+    wait 500.
+    counter equals counter plus 1.
+stop.
+
+print "".
+print "Finished!".

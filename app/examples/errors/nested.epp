@@ -1,0 +1,10 @@
+try do
+    try do
+        a z equals 1 over 0.
+    stop.
+    print "unreachable".
+stop.
+catch the inner do
+    print "outer got: " plus inner.
+stop.
+print "still alive".

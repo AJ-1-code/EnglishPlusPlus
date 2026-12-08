@@ -1,0 +1,19 @@
+an array equals 2 by 2 grid.
+an array2 equals 2 by 2 grid of 1, 2, 3, and 4.
+an array3 equals 2 by 2 grid of 1s.
+print array.
+print array2.
+print array3.
+print array2 plus array3.
+print array2 times 10.
+array set 0 by 1 to 9.
+print array.
+print array get 0 by 1.
+print length of array2.
+print type of array2.
+if array2 contains 4 then print "found 4".
+a screen equals 3 by 3 grid of 0s.
+
+screen set 1 by 1 to 5.
+
+print screen.
