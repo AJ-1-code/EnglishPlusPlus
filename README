@@ -1,10 +1,18 @@
 # English++
 
+<div align="center">
+
 **A programming language that brings code closer to natural language.**
 
-English++ (EPP) is an interpreted programming language built in Java. Its goal is to make programming feel more like writing instructions in English, without giving up the fundamental ideas that make programming powerful: variables, expressions, conditions, loops, functions, objects, and extensibility.
+English++ (EPP) is an interpreted programming language built in Java. It makes programming feel more like writing instructions in English, without sacrificing the fundamental concepts that make programming powerful.
 
-Instead of relying entirely on symbols and punctuation, English++ uses readable phrases to express operations.
+[Getting Started](#getting-started) · [Features](#features) · [Documentation](#language-documentation) · [Contributing](#contributing)
+
+</div>
+
+---
+
+## Hello, World!
 
 ```epp
 a greeting equals "Hello, world!".
@@ -12,67 +20,38 @@ a greeting equals "Hello, world!".
 print greeting.
 ```
 
-English++ also supports custom libraries, user-defined object types, and dialects that can change how the language is written.
+That's English++.
 
----
-
-## Contents
-
-- [Features](#features)
-- [Getting Started](#getting-started)
-- [Your First Program](#your-first-program)
-- [Language Basics](#language-basics)
-  - [Statements and Punctuation](#statements-and-punctuation)
-  - [Variables](#variables)
-  - [Data Types](#data-types)
-  - [Output](#output)
-  - [Comments](#comments)
-- [Expressions and Mathematics](#expressions-and-mathematics)
-- [Conditions](#conditions)
-- [Loops](#loops)
-- [Lists and Grids](#lists-and-grids)
-- [Error Handling](#error-handling)
-- [Essays and Objects](#essays-and-objects)
-- [Libraries](#libraries)
-  - [Using EPP Libraries](#using-epp-libraries)
-  - [Using Java Libraries](#using-java-libraries)
-  - [Installing Libraries](#installing-libraries)
-- [Dialects](#dialects)
-- [Command-Line Usage](#command-line-usage)
-- [VS Code Integration](#vs-code-integration)
-- [Project Structure](#project-structure)
-- [Building from Source](#building-from-source)
-- [Contributing](#contributing)
-- [License](#license)
-
----
+Instead of relying entirely on symbols and punctuation, English++ uses readable phrases to express operations. It supports variables, expressions, conditions, loops, functions, objects, custom libraries, and even custom dialects that can change how the language is written.
 
 ## Features
 
-English++ includes:
+| Feature | Description |
+|:--|:--|
+| **English-like syntax** | Write readable statements using words such as `equals`, `print`, `if`, and `otherwise`. |
+| **Multi-word names** | Use natural names like `player health` or `calculate distance`. |
+| **Variables and values** | Work with numbers, strings, booleans, lists, and more. |
+| **Mathematics** | Perform arithmetic using readable operators. |
+| **Control flow** | Use conditions, loops, and collection iteration. |
+| **Lists and grids** | Store and modify collections of values. |
+| **Error handling** | Handle runtime errors using `try`, `catch`, and `else`. |
+| **Object-oriented programming** | Define custom object types, fields, and methods using essays. |
+| **Extensible libraries** | Add functionality through EPP or Java libraries. |
+| **Custom dialects** | Change vocabulary, punctuation, operators, and block syntax. |
+| **VS Code integration** | Get syntax highlighting, file recognition, a custom icon, and a Run command. |
 
-- **English-like syntax:** Write readable statements using words such as `equals`, `print`, `if`, `while`, and `otherwise`.
-- **Multi-word names:** Variables and methods can have names consisting of multiple words, such as `player health` or `calculate distance`.
-- **Variables and values:** Work with numbers, strings, booleans, lists, and other values.
-- **Mathematical expressions:** Perform arithmetic and use mathematical operations.
-- **Control flow:** Use conditions, loops, counting loops, and collection iteration.
-- **Lists and grids:** Store and modify collections of values.
-- **Error handling:** Handle runtime errors using `try`, `catch`, and `else`.
-- **Object-oriented programming:** Define custom object types, fields, and methods using essays.
-- **Extensible libraries:** Add new functionality through either EPP or Java libraries.
-- **Custom dialects:** Change vocabulary, punctuation, operators, and block syntax.
-- **VS Code support:** Syntax highlighting, `.epp` file recognition, a custom file icon, and a Run command.
+---
 
-## Getting Started
+# Getting Started
 
-### Requirements
+## Requirements
 
 Before installing English++, make sure you have:
 
 - **Java:** A compatible Java installation available through your system's PATH.
 - **Visual Studio Code:** Recommended for editing English++ programs. The installer can install the EPP extension when it detects VS Code.
 
-You can check whether Java is installed by opening a terminal and running:
+Check whether Java is installed by opening a terminal and running:
 
 ```powershell
 java -version
@@ -80,9 +59,9 @@ java -version
 
 If Java is not installed, download it from [Adoptium](https://adoptium.net/).
 
-### Installing English++
+## Installation
 
-1. Download the latest English++ release from the GitHub Releases page.
+1. Download the latest English++ release from the [GitHub Releases](../../releases) page.
 2. Extract the downloaded ZIP file.
 3. Open the extracted folder.
 4. Double-click `installer.bat`.
@@ -97,23 +76,13 @@ The installer will:
 - Install the English++ VS Code extension if VS Code is detected.
 - Register `.epp` files so they open in VS Code.
 
-The installer preserves existing user-created libraries, modules, and dialects when updating an installation.
+**Updating:** Simply download and extract the latest release, then run `installer.bat` again. Existing user-created libraries, modules, and dialects are preserved.
 
 After installation, open a **new terminal** so Windows can recognize the updated PATH.
 
-### Updating English++
-
-Download and extract the latest release, then run `installer.bat` again.
-
-The installer copies the new interpreter files without deleting your existing libraries, modules, or dialects.
-
----
-
 ## Your First Program
 
-Create a new file called `hello.epp`.
-
-Write:
+Create a file named `hello.epp`:
 
 ```epp
 a greeting equals "Hello, world!".
@@ -127,7 +96,7 @@ Save the file and run it using the English++ Run button in VS Code, or from a te
 english hello.epp
 ```
 
-You should see:
+Output:
 
 ```text
 Hello, world!
@@ -137,13 +106,15 @@ Congratulations! You've written and executed your first English++ program.
 
 ---
 
-# Language Basics
+# Language Documentation
 
-## Statements and Punctuation
+The following sections cover the core syntax and features of English++.
 
-English++ is designed around readable statements.
+## 1. Language Basics
 
-In its standard syntax, statements generally end with a period:
+### Statements and Punctuation
+
+In standard syntax, statements generally end with a period:
 
 ```epp
 a number equals 10.
@@ -164,7 +135,7 @@ Blocks are used by conditions, loops, and other language structures.
 
 Parentheses are also available for grouping expressions.
 
-## Variables
+### Variables
 
 Variables store values that can be used and changed throughout a program.
 
@@ -200,17 +171,17 @@ print score.
 
 Variable names are resolved using the names already introduced in the current scope. This allows English++ to distinguish multi-word identifiers from ordinary words.
 
-## Data Types
+### Data Types
 
 English++ supports several fundamental value types.
 
-| Type    | Example                |
-| ------- | ---------------------- |
-| Number  | `42`, `3.14`           |
-| String  | `"Hello!"`             |
-| Boolean | `true`, `false`        |
-| List    | A collection of values |
-| Nothing | `nothing`              |
+| Type | Example |
+|:--|:--|
+| Number | `42`, `3.14` |
+| String | `"Hello!"` |
+| Boolean | `true`, `false` |
+| List | A collection of values |
+| Nothing | `nothing` |
 
 Strings are surrounded by double quotation marks.
 
@@ -228,9 +199,7 @@ a message equals "Hello\nWorld".
 print message.
 ```
 
----
-
-## Output
+### Output
 
 Use `print` to display a value followed by a newline:
 
@@ -258,13 +227,9 @@ Use `wipe` to clear the terminal:
 wipe.
 ```
 
----
+### Comments
 
-## Comments
-
-Comments allow you to write notes that are ignored by the interpreter.
-
-A hyphen (`-`) begins a single-line comment.
+A hyphen (`-`) begins a single-line comment. Comments are ignored by the interpreter.
 
 ```epp
 - This is a comment.
@@ -276,20 +241,20 @@ Comments are useful for documenting what a program does and explaining complicat
 
 ---
 
-# Expressions and Mathematics
+## 2. Expressions and Mathematics
 
 English++ supports mathematical expressions using readable operators.
 
-| Operation      | English++ operator |
-| -------------- | ------------------ |
-| Addition       | `plus`             |
-| Subtraction    | `minus`            |
-| Multiplication | `times`            |
-| Division       | `over`             |
-| Exponentiation | `power`            |
-| Modulo         | `modulo`           |
+| Operation | English++ operator |
+|:--|:--|
+| Addition | `plus` |
+| Subtraction | `minus` |
+| Multiplication | `times` |
+| Division | `over` |
+| Exponentiation | `power` |
+| Modulo | `modulo` |
 
-For example:
+Example:
 
 ```epp
 a result equals 10 plus 5.
@@ -307,7 +272,7 @@ These operations provide the foundation for more complicated calculations.
 
 ---
 
-# Conditions
+## 3. Conditions
 
 Conditions allow a program to make decisions.
 
@@ -319,7 +284,7 @@ English++ supports comparisons such as:
 - `greater than`
 - `less than`
 
-For example:
+Example:
 
 ```epp
 a score equals 85.
@@ -330,7 +295,7 @@ otherwise
     print "You failed.".
 ```
 
-### Multiple conditions
+### Multiple Conditions
 
 Use `and`, `or`, and `not` to combine conditions.
 
@@ -346,7 +311,7 @@ if score is 1, 2, or 3 then
     print "Small score".
 ```
 
-### Multiple branches
+### Multiple Branches
 
 Use `or if` to add additional conditions:
 
@@ -359,7 +324,7 @@ otherwise
     print "Keep practicing".
 ```
 
-### Single-line and block conditions
+### Single-Line and Block Conditions
 
 Use `then` for a single statement, or `do ... stop.` for multiple statements.
 
@@ -372,7 +337,7 @@ if score is greater than 50 do
 stop.
 ```
 
-### Check statements
+### Check Statements
 
 For checking a value against several possible cases, use `check` and `when`.
 
@@ -387,7 +352,7 @@ stop.
 
 This provides a readable alternative to writing many separate equality conditions.
 
-### Conditional expressions
+### Conditional Expressions
 
 A value can also depend on a condition:
 
@@ -399,11 +364,11 @@ The expression chooses one value when the condition is true and another when it 
 
 ---
 
-# Loops
+## 4. Loops
 
 Loops allow you to repeat instructions.
 
-## While loops
+### While Loops
 
 A `while` loop repeats as long as its condition is true.
 
@@ -422,7 +387,7 @@ A single statement can also be used with `then`:
 while counter is less than 5 then counter equals counter plus 1.
 ```
 
-## Counting loops
+### Counting Loops
 
 Use `for ... from ... to` to count through a range.
 
@@ -440,7 +405,7 @@ for i from 0 to 100 by 10 do
 stop.
 ```
 
-## For-each loops
+### For-Each Loops
 
 Use `for ... in` to iterate over a collection:
 
@@ -450,7 +415,7 @@ for item in my list do
 stop.
 ```
 
-## Leaving and skipping iterations
+### Leaving and Skipping Iterations
 
 Use `leave.` to exit the current loop:
 
@@ -472,20 +437,20 @@ stop.
 
 ---
 
-# Lists and Grids
+## 5. Lists and Grids
 
 Lists store multiple values in an ordered collection.
 
 English++ provides operations for adding, removing, inserting, replacing, and clearing values.
 
-### Adding values
+### Adding Values
 
 ```epp
 my list add 10.
 my list add 20.
 ```
 
-### Removing values
+### Removing Values
 
 Remove a value:
 
@@ -499,7 +464,7 @@ Remove an item by its position:
 my list remove item 0.
 ```
 
-### Inserting values
+### Inserting Values
 
 Insert a value at a particular position:
 
@@ -507,7 +472,7 @@ Insert a value at a particular position:
 my list insert 99 at 1.
 ```
 
-### Replacing values
+### Replacing Values
 
 Replace the value at an index:
 
@@ -515,7 +480,7 @@ Replace the value at an index:
 my list set 0 to 5.
 ```
 
-### Clearing a list
+### Clearing a List
 
 ```epp
 my list clear.
@@ -537,7 +502,7 @@ This sets the value at the specified grid position.
 
 ---
 
-# Error Handling
+## 6. Error Handling
 
 English++ supports structured error handling using `try`, `catch`, and `else`.
 
@@ -583,7 +548,7 @@ This makes it possible to handle expected runtime failures without immediately t
 
 ---
 
-# Essays and Objects
+## 7. Essays and Objects
 
 English++ uses **essays** to define custom object types.
 
@@ -591,11 +556,13 @@ An essay describes the fields an object contains and the methods it can perform.
 
 An essay has three main sections:
 
-- `header` — Defines the object's fields and initial values.
-- `body` — Defines the object's methods.
-- `closing` — Defines the object's cleanup behavior.
+| Section | Purpose |
+|:--|:--|
+| `header` | Defines the object's fields and initial values. |
+| `body` | Defines the object's methods. |
+| `closing` | Defines the object's cleanup behavior. |
 
-### Defining an essay
+### Defining an Essay
 
 ```epp
 an essay about dog equals
@@ -643,7 +610,7 @@ to move use dx and dy do
 stop.
 ```
 
-### Returning values
+### Returning Values
 
 Use `give back` to return a value from a method.
 
@@ -659,7 +626,7 @@ A method can also return without a value:
 give back.
 ```
 
-### Fields and properties
+### Fields and Properties
 
 Objects have fields declared in their headers. Fields can be accessed and updated through an object's properties.
 
@@ -673,7 +640,7 @@ Essays provide a way to organize related data and behavior into reusable object 
 
 ---
 
-# Libraries
+# Libraries and Extensibility
 
 One of English++'s most important features is its extensible library system.
 
@@ -694,7 +661,7 @@ print shout greeting.
 
 Library names are written in lowercase.
 
-## Using EPP Libraries
+## EPP Libraries
 
 EPP libraries are ordinary `.epp` files that provide additional English++ functionality.
 
@@ -718,7 +685,7 @@ A one-argument function can be called without `using`. For multiple arguments, u
 
 EPP libraries can be installed and reused by other programs.
 
-## Using Java Libraries
+## Java Libraries
 
 Java libraries allow developers to extend English++ with functionality that would be difficult or impractical to implement directly in EPP.
 
@@ -743,7 +710,7 @@ Custom values retain their underlying Java object identity when passed through t
 
 English++ includes a command called `research` for installing libraries and dialects.
 
-The general form is:
+General form:
 
 ```powershell
 english research <file>
@@ -751,12 +718,12 @@ english research <file>
 
 Supported file types:
 
-| File       | Purpose                              |
-| ---------- | ------------------------------------ |
-| `.epp`     | Installs an EPP library              |
-| `.java`    | Compiles and installs a Java library |
-| `.jar`     | Installs a compiled Java library     |
-| `.dialect` | Installs a language dialect          |
+| File | Purpose |
+|:--|:--|
+| `.epp` | Installs an EPP library |
+| `.java` | Compiles and installs a Java library |
+| `.jar` | Installs a compiled Java library |
+| `.dialect` | Installs a language dialect |
 
 Examples:
 
@@ -769,7 +736,7 @@ english research casual.dialect
 
 After installation, the library or dialect can be used by programs from any working directory.
 
-### Installing Java source libraries
+### Installing Java Source Libraries
 
 When installing a `.java` library, English++ compiles the source automatically.
 
@@ -779,7 +746,7 @@ If you only have a JRE, you can compile the library separately and install its r
 
 ---
 
-# Dialects
+# Custom Dialects
 
 English++ supports custom dialects that can change how programs are written.
 
@@ -808,7 +775,7 @@ if x == 1 then {
 
 The underlying language functionality remains the same; the dialect changes how the programmer expresses it.
 
-### Selecting a dialect
+## Selecting a Dialect
 
 Use `set dialect to` at the beginning of a program:
 
@@ -818,7 +785,7 @@ set dialect to casual.
 
 The name refers to an installed dialect.
 
-### Installing dialects
+## Installing Dialects
 
 Dialect files use the `.dialect` extension.
 
@@ -836,7 +803,7 @@ Once installed, it can be selected by any English++ program.
 
 English++ can be run from the Windows terminal.
 
-### Running a program
+### Running a Program
 
 ```powershell
 english hello.epp
@@ -848,7 +815,7 @@ You can also provide a full path:
 english "C:\My Programs\hello.epp"
 ```
 
-### Installing a library or dialect
+### Installing a Library or Dialect
 
 ```powershell
 english research mylibrary.epp
@@ -874,7 +841,7 @@ The extension provides:
 - A Run English++ editor command.
 - A keyboard shortcut for running the current file.
 
-### Running a program in VS Code
+### Running a Program in VS Code
 
 1. Open a `.epp` file.
 2. Save your changes.
@@ -886,7 +853,7 @@ You can also run the command through the Command Palette:
 
 `Run English++`
 
-The default keyboard shortcut is:
+Default keyboard shortcut:
 
 `Ctrl + Shift + R`
 
@@ -915,14 +882,14 @@ C:\EnglishPlusPlus\
     └── Custom dialect files
 ```
 
-### Directory descriptions
+### Directory Descriptions
 
-| Directory  | Description                           |
-| ---------- | ------------------------------------- |
-| `libs`     | Stores installed Java libraries.      |
-| `modules`  | Stores installed EPP libraries.       |
+| Directory | Description |
+|:--|:--|
+| `libs` | Stores installed Java libraries. |
+| `modules` | Stores installed EPP libraries. |
 | `dialects` | Stores installed dialect definitions. |
-| `icons`    | Contains the `.epp` file icon.        |
+| `icons` | Contains the `.epp` file icon. |
 
 The interpreter discovers installed libraries and dialects from these directories.
 
@@ -934,37 +901,37 @@ English++ is implemented in Java.
 
 Developers interested in modifying the interpreter or contributing to the project can clone the repository and explore its source code.
 
-### Requirements
+## Requirements
 
 - A JDK.
 - Git.
 - Visual Studio Code or another Java development environment.
 
-### Getting the source
+## Getting the Source
 
 ```powershell
-git clone <repository-url>
+git clone github.com/AJ-1-code/EnglishPlusPlus
 ```
 
 Open the cloned project in your Java development environment.
 
-### Understanding the interpreter
+## Understanding the Interpreter
 
 The interpreter is organized into several major parts:
 
-| Component         | Responsibility                                     |
-| ----------------- | -------------------------------------------------- |
-| Lexer             | Converts source text into tokens.                  |
-| Parser            | Converts tokens into the language's syntax tree.   |
-| AST               | Represents statements and expressions.             |
-| Interpreter       | Executes parsed programs.                          |
-| EppValue          | Represents runtime values.                         |
-| Library system    | Loads and exposes built-in and external libraries. |
-| Vocabulary system | Handles language vocabulary and dialects.          |
+| Component | Responsibility |
+|:--|:--|
+| Lexer | Converts source text into tokens. |
+| Parser | Converts tokens into the language's syntax tree. |
+| AST | Represents statements and expressions. |
+| Interpreter | Executes parsed programs. |
+| EppValue | Represents runtime values. |
+| Library system | Loads and exposes built-in and external libraries. |
+| Vocabulary system | Handles language vocabulary and dialects. |
 
 The source code also contains the library API and tools used to install external libraries and dialects.
 
-### Building
+## Building
 
 Use the project's Gradle build configuration and wrapper, if included, to build the interpreter.
 
@@ -994,8 +961,20 @@ When contributing language features, try to preserve the central goal of English
 
 # License
 
-See [LICENSE](LICENSE) for the license and terms of use.
+English++ is distributed under its own permissive license.
+
+You are free to use, modify, distribute, and build upon the software, including for commercial purposes. The original copyright notice and license must remain with redistributed copies or substantial portions of the software.
+
+See [LICENSE](LICENSE) for the complete terms.
 
 ---
 
-**English++ is an ongoing project.** The language, interpreter, libraries, and tooling will continue to evolve. Feedback and contributions help shape its future.
+<div align="center">
+
+**English++ is an ongoing project.**
+
+The language, interpreter, libraries, and tooling will continue to evolve.
+
+Feedback, ideas, and contributions are always welcome!
+
+</div>
