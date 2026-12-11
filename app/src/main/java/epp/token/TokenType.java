@@ -5,16 +5,20 @@ public enum TokenType {
     ARTICLE, IDENTIFIER, STRING, NUMBER, PLURAL_NUMBER, BOOLEAN,
 
     // Punctuation
-    PERIOD, COMMA, POSSESSIVE, EOF,
+    PERIOD, COMMA, POSSESSIVE, LPAREN, RPAREN, EOF,
+
+    // Libraries
+    CITE, SHARE,
+    EXT,    // a keyword added by a cited library
 
     // Assignment / output
     EQUALS, PRINT, DEBUG, WRITE, WIPE,
 
     // Math
-    PLUS, MINUS, TIMES, OVER, POWER, MODULO, ROOT, SIN, COS, ROUND,
+    PLUS, MINUS, TIMES, OVER, POWER, MODULO, ROOT,
 
     // Conditions
-    IF, THEN, DO, IS, OR, NOT, AND, LESS, GREATER, THAN, STOP, OTHERWISE,
+    IF, THEN, CHECK, WHEN, DO, IS, OR, NOT, AND, LESS, GREATER, THAN, STOP, OTHERWISE,
 
     // Loops
     WHILE, FOR, IN, FROM, TO, BY, LEAVE, SKIP,

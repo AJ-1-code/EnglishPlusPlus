@@ -1,0 +1,18 @@
+- An EPP library built on top of a Java library.
+-     english research examples/libraries/PlayersLib.java
+- Programs cite this file with: cite player.
+cite players.
+
+to create player do
+    a new player equals player.
+    new player's x equals 10.
+    new player's y equals 20.
+    new player's name equals "rookie".
+    give back new player.
+stop.
+
+to describe player use someone do
+    give back someone's name plus " is at " plus someone's x plus ", " plus someone's y.
+stop.
+
+share create player and describe player.

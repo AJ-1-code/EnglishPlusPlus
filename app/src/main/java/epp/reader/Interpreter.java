@@ -12,9 +12,12 @@ import epp.ast.Expr;
 import epp.ast.Stmt;
 import epp.ast.Stmt.End;
 import epp.errors.EppError;
+import epp.lib.Call;
+import epp.lib.EppNative;
 import epp.runtime.Environment;
 import epp.runtime.EppClass;
 import epp.runtime.EppObject;
+import epp.runtime.Module;
 import epp.runtime.Signals;
 import epp.token.Token;
 import epp.token.TokenType;
@@ -26,28 +29,41 @@ public class Interpreter {
 
     private static final int MAX_CALL_DEPTH = 3000;
 
-    private final Stmt.Block program;
-    private final String[] sourceLines;
+    private final Module main;
 
-    private final Environment globals = new Environment(null);
-    private Environment env = globals;
+    // The module whose code is running right now. These follow it as a library's code is entered and left.
+    private Module current;
+    private String[] sourceLines;
+    private Map<String, EppClass> classes;
+
+    private Environment env;
     private EppObject self = null;
     private int callDepth = 0;
 
-    private final Map<String, EppClass> classes = new HashMap<>();
     private final List<EppObject> liveObjects = new ArrayList<>();
     private BufferedReader stdin;
 
-    public Interpreter(Stmt.Block program, String[] sourceLines) {
-        this.program = program;
-        this.sourceLines = sourceLines;
+    public Interpreter(Module main) {
+        this.main = main;
+        switchTo(main);
+        this.env = main.globals();
+    }
+
+    // Make this module the one whose code is running. Returns the one that was, to switch back to.
+    private Module switchTo(Module module) {
+        Module previous = current;
+        current = module;
+        sourceLines = module.sourceLines();
+        classes = module.classes();
+        return previous;
     }
 
     public void run() {
         EppError failure = null;
+        main.setState(Module.State.READY);
 
         try {
-            for (Stmt statement : program.statements()) {
+            for (Stmt statement : main.program().statements()) {
                 exec(statement);
             }
         } catch (EppError error) {
@@ -69,7 +85,113 @@ public class Interpreter {
     }
 
     private EppError error(String type, Token at, String message, String suggestion) {
-        return new EppError(type, at, sourceLines, message, suggestion);
+        return new EppError(type, at, sourceLines, message, suggestion).inFile(current.displayName());
+    }
+
+    private void execCite(Stmt.Cite cite) {
+        Module module = cite.module();
+        loadModule(module, cite.at());
+
+        // Bring in what the library shares. Functions were already resolved while parsing.
+        for (String name : module.sharedConstants()) {
+            EppValue value = module.globals().getHere(name);
+            if (value != null) env.define(name, value.copyForAssignment(), true);
+        }
+
+        for (String name : module.sharedClasses()) {
+            EppClass shared = module.classes().get(name);
+            if (shared == null) continue;
+
+            EppClass existing = classes.get(name);
+            if (existing != null && existing != shared) {
+                throw error("CiteError", cite.at(),
+                    "There is already an essay about '" + name + "', so '" + module.name() + "' can't share its own.",
+                    "Rename one of the essays.");
+            }
+
+            classes.put(name, shared);
+        }
+    }
+
+    // Runs a library's top-level code, once. Its own cites run first, so dependencies load first.
+    private void loadModule(Module module, Token at) {
+        switch (module.state()) {
+            case READY -> { return; }
+            case LOADING -> throw error("CiteError", at,
+                "The library '" + module.name() + "' is still loading.",
+                "Libraries can't cite each other in a circle.");
+            case FAILED -> throw error("CiteError", at,
+                "The library '" + module.name() + "' failed to load earlier.",
+                "Fix the error in that library first.");
+            default -> { }
+        }
+
+        module.setState(Module.State.LOADING);
+
+        String citedFrom = current.displayName();
+        Environment savedEnv = env;
+        EppObject savedSelf = self;
+        Module savedModule = switchTo(module);
+        env = module.globals();
+        self = null;
+
+        try {
+            for (Stmt statement : module.program().statements()) {
+                exec(statement);
+            }
+            module.setState(Module.State.READY);
+        } catch (EppError e) {
+            module.setState(Module.State.FAILED);
+            throw e.addContext("while loading library '" + module.name() + "', cited on line " + at.line
+                + (citedFrom != null ? " of " + citedFrom : ""));
+        } finally {
+            env = savedEnv;
+            self = savedSelf;
+            switchTo(savedModule);
+        }
+    }
+
+    // Calls a function written in EPP, in the world of the library that defines it.
+    private EppValue callFunction(Expr.Call call, List<EppValue> args) {
+        epp.lib.FunctionRef function = call.function();
+        Stmt.MethodDef definition = function.definition();
+        Module module = function.module();
+
+        if (module.state() != Module.State.READY && module.state() != Module.State.LOADING) {
+            throw error("CiteError", call.at(),
+                "The library that defines '" + function.name() + "' has not been loaded.",
+                "Add 'cite " + module.name() + ".' at the top of your file.");
+        }
+
+        if (callDepth >= MAX_CALL_DEPTH) {
+            throw error("RecursionError", call.at(),
+                "'" + function.name() + "' called itself too many times.",
+                "Make sure the function eventually stops calling itself.");
+        }
+
+        Environment savedEnv = env;
+        EppObject savedSelf = self;
+        Module savedModule = switchTo(module);
+
+        env = new Environment(module.globals());
+        self = null;
+        callDepth++;
+
+        try {
+            for (int i = 0; i < args.size(); i++) {
+                env.define(definition.params().get(i), args.get(i).copyForAssignment(), false);
+            }
+
+            exec(definition.body());
+            return EppValue.NOTHING;
+        } catch (Signals.GiveBack result) {
+            return result.value;
+        } finally {
+            callDepth--;
+            env = savedEnv;
+            self = savedSelf;
+            switchTo(savedModule);
+        }
     }
 
 
@@ -98,6 +220,11 @@ public class Interpreter {
             case Stmt.ListOp l -> execListOp(l);
             case Stmt.ExprStmt e -> eval(e.expr());
             case Stmt.If i -> execIf(i);
+            case Stmt.Check c -> execCheck(c);
+            case Stmt.Cite c -> execCite(c);
+            case Stmt.FunctionDef f -> { }
+            case Stmt.Share s -> { }
+            case Stmt.Ext x -> execExt(x);
             case Stmt.While w -> execWhile(w);
             case Stmt.ForEach f -> execForEach(f);
             case Stmt.ForRange f -> execForRange(f);
@@ -107,7 +234,7 @@ public class Interpreter {
                 g.value() == null ? EppValue.NOTHING : eval(g.value()).copyForAssignment());
             case Stmt.Try t -> execTry(t);
             case Stmt.ClassDef c -> execClassDef(c);
-            case Stmt.Close c -> closeObject(evalObject(c.target(), "close"));
+            case Stmt.Close c -> execClose(c);
             case Stmt.Wait wait -> execWait(wait);
             case Stmt.End end -> throw new Signals.End();
         }
@@ -197,7 +324,14 @@ public class Interpreter {
     }
 
     private void execFieldAssign(Stmt.FieldAssign f) {
-        EppObject object = evalObject(f.object(), "change a field of");
+        EppValue holder = eval(f.object());
+
+        if (holder.isNative()) {
+            assignNativeProperty(f, holder.asNative());
+            return;
+        }
+
+        EppObject object = requireObject(holder, f.object(), "change a field of");
         Environment fields = object.getFields();
 
         if (!fields.declaredHere(f.field())) {
@@ -225,7 +359,12 @@ public class Interpreter {
                     "Declare it with 'a' or 'an' if you plan to modify it.");
             }
         } else if (target instanceof Expr.Field f) {
-            EppObject object = evalObject(f.object(), "change a field of");
+            EppValue holder = eval(f.object());
+
+            // Custom values manage their own properties.
+            if (holder.isNative()) return;
+
+            EppObject object = requireObject(holder, f.object(), "change a field of");
 
             if (object.getFields().isConstantHere(f.name())) {
                 throw error("ImmutabilityError", at,
@@ -321,6 +460,23 @@ public class Interpreter {
         }
     }
 
+    private void execCheck(Stmt.Check statement) {
+        EppValue subject = eval(statement.subject());
+
+        for (Stmt.Case branch : statement.cases()) {
+            for (Expr candidate : branch.values()) {
+                if (subject.equals(eval(candidate))) {
+                    exec(branch.body());
+                    return;
+                }
+            }
+        }
+
+        if (statement.otherwise() != null) {
+            exec(statement.otherwise());
+        }
+    }
+
     private void execWhile(Stmt.While loop) {
         while (evalCondition(loop.condition())) {
             try {
@@ -345,9 +501,21 @@ public class Interpreter {
         } else if (iterable.isString()) {
             for (char c : iterable.asString().toCharArray()) items.add(EppValue.string(String.valueOf(c)));
         } else {
-            throw error("TypeError", loop.at(),
-                "You can only loop over a list, a grid, or text, not a " + iterable.typeName() + ".",
-                "Write: for each in my list do ...");
+            List<EppValue> custom = null;
+
+            if (iterable.isNative()) {
+                EppNative native_ = iterable.asNative();
+                Call call = new Call("items", loop.at(), sourceLines, List.of());
+                custom = nativeAction(loop.at(), () -> native_.items(call));
+            }
+
+            if (custom == null) {
+                throw error("TypeError", loop.at(),
+                    "You can only loop over a list, a grid, or text, not a " + iterable.typeName() + ".",
+                    "Write: for each in my list do ...");
+            }
+
+            items.addAll(custom);
         }
 
         for (EppValue item : items) {
@@ -372,7 +540,7 @@ public class Interpreter {
         }
     }
 
-    /** Runs one iteration in its own scope. Returns true when the loop should stop. */
+    // Runs one iteration in its own scope. Returns true when the loop should stop.
     private boolean runLoopBody(Stmt body, String variable, EppValue value) {
         Environment saved = env;
         env = new Environment(saved);
@@ -435,7 +603,7 @@ public class Interpreter {
             }
         }
 
-        classes.put(c.name(), new EppClass(c.name(), c.header(), methods, c.closing(), env));
+        classes.put(c.name(), new EppClass(c.name(), c.header(), methods, c.closing(), env, current));
     }
 
     private EppValue instantiate(Expr.NewObject n) {
@@ -466,6 +634,7 @@ public class Interpreter {
 
         Environment savedEnv = env;
         EppObject savedSelf = self;
+        Module savedModule = switchTo(eppClass.module());
         env = object.getFields();
         self = object;
 
@@ -484,6 +653,7 @@ public class Interpreter {
         } finally {
             env = savedEnv;
             self = savedSelf;
+            switchTo(savedModule);
         }
 
         liveObjects.add(object);
@@ -515,6 +685,7 @@ public class Interpreter {
 
         Environment savedEnv = env;
         EppObject savedSelf = self;
+        Module savedModule = switchTo(object.getEppClass().module());
 
         env = new Environment(object.getFields());
         self = object;
@@ -533,6 +704,7 @@ public class Interpreter {
             callDepth--;
             env = savedEnv;
             self = savedSelf;
+            switchTo(savedModule);
         }
     }
 
@@ -542,6 +714,7 @@ public class Interpreter {
 
         Environment savedEnv = env;
         EppObject savedSelf = self;
+        Module savedModule = switchTo(object.getEppClass().module());
 
         env = new Environment(object.getFields());
         self = object;
@@ -551,12 +724,15 @@ public class Interpreter {
         } finally {
             env = savedEnv;
             self = savedSelf;
+            switchTo(savedModule);
         }
     }
 
     private EppObject evalObject(Expr expression, String action) {
-        EppValue value = eval(expression);
+        return requireObject(eval(expression), expression, action);
+    }
 
+    private EppObject requireObject(EppValue value, Expr expression, String action) {
         if (!value.isObject()) {
             throw error("TypeError", expression.at(),
                 "You can only " + action + " an essay, but this is a " + value.typeName() + ".",
@@ -592,10 +768,13 @@ public class Interpreter {
             case Expr.Contains c -> evalContains(c);
             case Expr.Field f -> evalField(f);
             case Expr.MethodCall m -> {
-                EppObject object = evalObject(m.object(), "call a method on");
+                EppValue holder = eval(m.object());
+                EppObject object = holder.isNative() ? null : requireObject(holder, m.object(), "call a method on");
                 List<EppValue> args = new ArrayList<>();
                 for (Expr arg : m.args()) args.add(eval(arg));
-                yield callMethod(m.at(), object, m.method(), args);
+                yield object == null
+                    ? callNativeMethod(m, holder.asNative(), args)
+                    : callMethod(m.at(), object, m.method(), args);
             }
             case Expr.NewObject n -> instantiate(n);
             case Expr.ReadInput r -> readInput(r);
@@ -611,7 +790,8 @@ public class Interpreter {
             case Expr.Not n -> EppValue.bool(!evalCondition(n.inner()));
             case Expr.Conditional c -> evalCondition(c.condition())
                 ? eval(c.whenTrue()) : eval(c.whenFalse());
-            case Expr.MathFunction m -> evalMathFunction(m);
+            case Expr.Call c -> evalCall(c);
+            case Expr.Ext e -> evalExt(e);
         };
     }
 
@@ -639,30 +819,161 @@ public class Interpreter {
         return value.asBoolean();
     }
 
-    private EppValue evalMathFunction(Expr.MathFunction m) {
-        EppValue value = eval(m.argument());
+    private EppValue evalCall(Expr.Call c) {
+        List<EppValue> args = new ArrayList<>();
+        for (Expr argument : c.args()) args.add(eval(argument));
 
-        if (!value.isNumber()) {
-            throw error("TypeError", m.at(),
-                "You cannot use '" + m.at().value + "' with a " + value.typeName() + ".",
-                "Use a number with '" + m.at().value + "'.");
+        if (c.function().isEpp()) return callFunction(c, args);
+
+        String name = c.function().name();
+        Call call = new Call(name, c.at(), sourceLines, args);
+
+        EppValue result;
+        try {
+            result = c.function().invoke(call);
+        } catch (EppError e) {
+            throw e.inFile(current.displayName());
+        } catch (RuntimeException e) {
+            // Library code is Java; its failures must still be errors a 'try' can catch.
+            throw error("LibraryError", c.at(),
+                "The library function '" + name + "' failed: " + e,
+                "This is a problem inside the library, not in your program.");
         }
 
-        double number = value.asNumber();
+        if (result == null) {
+            throw error("LibraryError", c.at(),
+                "The library function '" + name + "' did not return a value.",
+                "This is a problem inside the library, not in your program.");
+        }
 
-        return EppValue.number(switch (m.at().type) {
-            case SIN -> Math.sin(number);
-            case COS -> Math.cos(number);
-            case ROUND -> Math.round(number);
-            default -> throw error("SyntaxError", m.at(),
-                "Unknown mathematical function '" + m.at().value + "'.",
-                "Use sin or cos.");
-            
+        return result;
+    }
+
+
+    // What a library's custom sentence can do while it runs.
+    private final class ExtContext implements epp.lib.Context {
+        private final Token at;
+        private final String name;
+
+        ExtContext(Token at, String name) {
+            this.at = at;
+            this.name = name;
+        }
+
+        @Override public Token at() { return at; }
+
+        @Override public EppValue eval(Expr expression) { return Interpreter.this.eval(expression); }
+
+        @Override
+        public <T> T nativeOf(Expr expression, Class<T> type) {
+            EppValue value = Interpreter.this.eval(expression);
+
+            if (value.isNative() && type.isInstance(value.asNative().handle())) {
+                return type.cast(value.asNative().handle());
+            }
+
+            throw Interpreter.this.error("TypeError", at,
+                "'" + name + "' doesn't work with a " + value.typeName() + ".",
+                "Check which kind of value '" + name + "' is meant for.");
+        }
+
+        @Override
+        public EppError error(String type, String message, String suggestion) {
+            return Interpreter.this.error(type, at, message, suggestion);
+        }
+    }
+
+    private EppValue evalExt(Expr.Ext e) {
+        EppValue result = nativeAction(e.at(), () -> e.node().eval(new ExtContext(e.at(), e.name())));
+
+        if (result == null) {
+            throw error("LibraryError", e.at(),
+                "The library syntax '" + e.name() + "' did not produce a value.",
+                "This is a problem inside the library, not in your program.");
+        }
+
+        return result;
+    }
+
+    private void execExt(Stmt.Ext s) {
+        nativeAction(s.at(), () -> {
+            s.node().run(new ExtContext(s.at(), s.name()));
+            return null;
         });
     }
 
+    // Runs library code, turning stray Java exceptions into errors a 'try' can catch.
+    private <R> R nativeAction(Token at, java.util.function.Supplier<R> action) {
+        try {
+            return action.get();
+        } catch (EppError e) {
+            throw e.inFile(current.displayName());
+        } catch (RuntimeException e) {
+            throw error("LibraryError", at,
+                "A library failed: " + e,
+                "This is a problem inside the library, not in your program.");
+        }
+    }
+
+    private void assignNativeProperty(Stmt.FieldAssign f, EppNative custom) {
+        EppValue value = eval(f.value()).copyForAssignment();
+        Call call = new Call(f.field(), f.at(), sourceLines, List.of(value));
+
+        boolean found = nativeAction(f.at(), () -> custom.setProperty(f.field(), value, call));
+
+        if (!found) {
+            throw error("ReferenceError", f.at(),
+                "A " + custom.typeName() + " has no property called '" + f.field() + "'.",
+                "Check the spelling of the property name.");
+        }
+    }
+
+    private EppValue callNativeMethod(Expr.MethodCall m, EppNative custom, List<EppValue> args) {
+        Call call = new Call(m.method(), m.at(), sourceLines, args);
+        EppValue result = nativeAction(m.at(), () -> custom.callMethod(m.method(), call));
+
+        if (result == null) {
+            throw error("ReferenceError", m.at(),
+                "A " + custom.typeName() + " has no method called '" + m.method() + "'.",
+                "Check the spelling of the method name.");
+        }
+
+        return result;
+    }
+
+    private void execClose(Stmt.Close c) {
+        EppValue target = eval(c.target());
+
+        if (target.isNative()) {
+            EppNative custom = target.asNative();
+            nativeAction(c.at(), () -> {
+                custom.close();
+                return null;
+            });
+            return;
+        }
+
+        closeObject(requireObject(target, c.target(), "close"));
+    }
+
     private EppValue evalField(Expr.Field f) {
-        EppObject object = evalObject(f.object(), "read a field of");
+        EppValue holder = eval(f.object());
+
+        if (holder.isNative()) {
+            EppNative custom = holder.asNative();
+            Call call = new Call(f.name(), f.at(), sourceLines, List.of());
+            EppValue value = nativeAction(f.at(), () -> custom.getProperty(f.name(), call));
+
+            if (value == null) {
+                throw error("ReferenceError", f.at(),
+                    "A " + custom.typeName() + " has no property called '" + f.name() + "'.",
+                    "Check the spelling of the property name.");
+            }
+
+            return value;
+        }
+
+        EppObject object = requireObject(holder, f.object(), "read a field of");
         Environment fields = object.getFields();
 
         if (!fields.declaredHere(f.name())) {
@@ -736,6 +1047,13 @@ public class Interpreter {
                 checkedIndex(col, grid.cols, at, false));
         }
 
+        if (container.isNative()) {
+            EppNative custom = container.asNative();
+            Call call = new Call("item", at, sourceLines, col == null ? List.of(index) : List.of(index, col));
+            EppValue found = nativeAction(at, () -> custom.item(call));
+            if (found != null) return found;
+        }
+
         throw error("TypeError", at,
             "You can only pick items out of a list, a grid, or text, not a " + container.typeName() + ".",
             "Use a list, like: item 0 of my list.");
@@ -747,6 +1065,13 @@ public class Interpreter {
         if (value.isList()) return EppValue.number(value.asList().size());
         if (value.isString()) return EppValue.number(value.asString().length());
         if (value.isGrid()) return EppValue.number(value.asGrid().size());
+
+        if (value.isNative()) {
+            EppNative custom = value.asNative();
+            Call call = new Call("length", l.at(), sourceLines, List.of());
+            EppValue size = nativeAction(l.at(), () -> custom.length(call));
+            if (size != null) return size;
+        }
 
         throw error("TypeError", l.at(),
             "A " + value.typeName() + " has no length.",
@@ -776,6 +1101,13 @@ public class Interpreter {
                     "Write: if my text contains \"abc\" then ...");
             }
             return EppValue.bool(container.asString().contains(item.asString()));
+        }
+
+        if (container.isNative()) {
+            EppNative custom = container.asNative();
+            Call call = new Call("contains", c.at(), sourceLines, List.of(item));
+            Boolean found = nativeAction(c.at(), () -> custom.contains(item, call));
+            if (found != null) return EppValue.bool(found);
         }
 
         throw error("TypeError", c.at(),
@@ -843,6 +1175,13 @@ public class Interpreter {
 
     //arithmatic is left to right
     private EppValue arithmetic(Token op, EppValue left, EppValue right) {
+        if (left.isNative() || right.isNative()) {
+            EppValue custom = left.isNative() ? left : right;
+            throw error("TypeError", op,
+                "A " + custom.typeName() + " cannot be used with '" + op.value + "'.",
+                "Use its properties or methods instead.");
+        }
+
         if (left.isObject() || right.isObject()) {
             throw error("TypeError", op,
                 "Essays cannot be used with '" + op.value + "'.",

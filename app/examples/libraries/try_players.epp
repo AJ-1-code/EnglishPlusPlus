@@ -1,0 +1,25 @@
+- Needs the players library installed first:
+-     english research examples/libraries/PlayersLib.java
+cite players.
+
+a hero equals player.
+hero's name equals "Ada".
+hero's x equals 10.
+hero's y equals 20.
+print hero.
+
+- Custom values keep their type when copied, passed around, or stored.
+a sidekick equals hero.
+sidekick's x equals 99.
+print hero's x.
+
+a crew equals squad.
+crew recruit using hero.
+crew recruit using player.
+print "crew size:".
+print length of crew.
+
+for member in crew do
+    member move using 1 and 1.
+    print member.
+stop.

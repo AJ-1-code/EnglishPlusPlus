@@ -2,6 +2,7 @@ package epp.ast;
 
 import java.util.List;
 
+import epp.lib.ExtStmt;
 import epp.token.Token;
 
 /** Everything that does something. */
@@ -35,6 +36,23 @@ public sealed interface Stmt {
     record Branch(Expr condition, Stmt body) {}
 
     record If(Token at, List<Branch> branches, Stmt otherwise) implements Stmt {}
+
+    // cite <library>. for an EPP library: load it (once), then bring in what it shares.
+    record Cite(Token at, epp.runtime.Module module) implements Stmt {}
+
+    // A top-level "to name use inputs do ... stop." Registered while parsing; nothing happens when it runs.
+    record FunctionDef(Token at, epp.lib.FunctionRef function) implements Stmt {}
+
+    // share a, b, and c. Names what a library offers to the programs that cite it.
+    record Share(Token at, List<String> names) implements Stmt {}
+
+    // A custom sentence from a library's syntax.
+    record Ext(Token at, String name, ExtStmt node) implements Stmt {}
+
+    // check <subject> do when <values> then ... otherwise ... stop.
+    record Case(List<Expr> values, Stmt body) {}
+
+    record Check(Token at, Expr subject, List<Case> cases, Stmt otherwise) implements Stmt {}
 
     record While(Token at, Expr condition, Stmt body) implements Stmt {}
 

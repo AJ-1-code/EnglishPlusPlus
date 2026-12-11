@@ -5,12 +5,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
 
-import epp.ast.Stmt;
 import epp.errors.EppError;
+import epp.lib.Frontend;
+import epp.lib.LibraryLoader;
+import epp.lib.Research;
 import epp.reader.Interpreter;
-import epp.reader.Lexer;
-import epp.reader.Parser;
-import epp.token.Token;
+import epp.runtime.Module;
 
 public class Main {
 
@@ -18,6 +18,12 @@ public class Main {
         if (args.length == 0) {
             System.err.println("GrammarError: You didn't tell me which essay to read.");
             System.err.println("  Usage: English <filename>");
+            System.err.println("         English research <Library>.java   (install a Java library)");
+            return;
+        }
+
+        if (args[0].equals("research")) {
+            System.exit(Research.run(java.util.Arrays.copyOfRange(args, 1, args.length)));
             return;
         }
 
@@ -59,13 +65,9 @@ public class Main {
         try {
             String code = Files.readString(Path.of(filePath));
 
-            Lexer lexer = new Lexer(code);
-            Token[] tokens = lexer.tokenize();
+            Module main = new Frontend(new LibraryLoader()).compileMain(code, java.nio.file.Path.of(filePath));
 
-            Parser parser = new Parser(tokens, lexer.getSourceLines());
-            Stmt.Block program = parser.parseProgram();
-
-            new Interpreter(program, lexer.getSourceLines()).run();
+            new Interpreter(main).run();
 
             return 0;
 

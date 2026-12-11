@@ -1,0 +1,21 @@
+- EPP accepts several ways to say the same thing.
+
+- Giving something a value:
+a first is 1.
+a second equal 2.
+a third set to 3.
+a fourth becomes 4.
+a fifth will be 5.
+print first plus second plus third plus fourth plus fifth.
+
+- Comparing:
+if first is equal to 1 then print "is equal to".
+if second equals 2 then print "equals".
+if third was 3 then print "was".
+
+- Sentences in other tenses:
+a numbers equals list of 1, 2.
+numbers adds 3.
+numbers added 4.
+numbers removes 1.
+printed numbers.

@@ -10,4 +10,5 @@ public record EppClass(
         Stmt.Block header,
         Map<String, Stmt.MethodDef> methods,
         Stmt.Block closing,
-        Environment definedIn) {}
+        Environment definedIn,
+        Module module) {}

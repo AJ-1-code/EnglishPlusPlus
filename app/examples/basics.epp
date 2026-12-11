@@ -1,4 +1,5 @@
-(Variables, constants, multi-word names, conditional assignment)
+cite math.
+- Variables, constants, multi-word names, conditional assignment
 a power test equals 5.
 the max limit equals 10.
 print power test plus max limit.
@@ -52,3 +53,5 @@ while test is less than 1 do
 
     test equals test plus 1.
 stop.
+
+print 1 plus do 2 times 3. stop.

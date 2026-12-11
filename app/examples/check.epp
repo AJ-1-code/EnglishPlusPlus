@@ -1,0 +1,17 @@
+- Switch statements with 'check', and grouping with parentheses.
+
+a day equals 3.
+
+check day do
+    when 1 then print "Monday".
+    when 2 then print "Tuesday".
+    when 6, 7 then print "Weekend".
+    otherwise do
+        print "Midweek".
+        print "Keep going!".
+    stop.
+stop.
+
+- Math reads left to right. Parentheses change the order.
+print 2 plus 3 times 4.
+print 2 plus (3 times 4).

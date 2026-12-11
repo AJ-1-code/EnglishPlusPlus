@@ -2,6 +2,8 @@ package epp.ast;
 
 import java.util.List;
 
+import epp.lib.ExtExpr;
+import epp.lib.FunctionRef;
 import epp.token.Token;
 import epp.value.EppValue;
 
@@ -23,7 +25,11 @@ public sealed interface Expr {
     // at is the operator token (plus, minus, ...). 
     record Binary(Token at, Expr left, Expr right) implements Expr {}
 
-    record MathFunction(Token at, Expr argument) implements Expr {}
+    // A custom expression from a library's syntax.
+    record Ext(Token at, String name, ExtExpr node) implements Expr {}
+
+    // A call to a library function. The parser has already resolved which function it is.
+    record Call(Token at, FunctionRef function, List<Expr> args) implements Expr {}
 
     record ListLiteral(Token at, List<Expr> items) implements Expr {}
 

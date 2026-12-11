@@ -1,3 +1,4 @@
+cite math.
 
 an angle equals 0.
 an angle b equals 0.
@@ -11,27 +12,27 @@ a radian equals 0.08.
 a distance equals 7.
 a scale equals 80.
 
-a centerX equals 40.
-a centerY equals 20.
+a center x equals 40.
+a center y equals 20.
 
 a width equals 80.
 a height equals 40.
 
-(Yaw, pitch, and roll.)
+- Yaw, pitch, and roll.
 a yaw equals 0.
 a pitch equals 0.
 a roll equals 0.
 
-a shades equals " .,:;irsXA253hMHGS#9B&@".
+the shades equals " .,:;irsXA253hMHGS#9B&@".
 
 a screen equals height by width grid of 0s.
-a depthBuffer equals height by width grid of 999s.
+a depth buffer equals height by width grid of 999s.
 
 while true do
     wipe.
 
     screen equals height by width grid of 0s.
-    depthBuffer equals height by width grid of 999s.
+    depth buffer equals height by width grid of 999s.
 
     angle equals 0.
 
@@ -39,7 +40,7 @@ while true do
         angle b equals 0.
 
         while angle b is less than 6.283185 do
-            (Generate the torus point.)
+            - Generate the torus point.
             a circle x equals cos angle plus 2.
             a circle y equals sin angle.
 
@@ -47,101 +48,101 @@ while true do
             y equals sin angle b times circle x.
             z equals circle y.
 
-            (Rotate around Z: Roll.)
-            a rollXA equals x times cos roll.
-            a rollXB equals y times sin roll.
-            a rollX equals rollXA minus rollXB.
+            - Rotate around Z: Roll.
+            a roll xa equals x times cos roll.
+            a roll xb equals y times sin roll.
+            a roll x equals roll xa minus roll xb.
 
-            a rollYA equals x times sin roll.
-            a rollYB equals y times cos roll.
-            a rollY equals rollYA plus rollYB.
+            a roll ya equals x times sin roll.
+            a roll yb equals y times cos roll.
+            a roll y equals roll ya plus roll yb.
 
-            (Rotate around X: Pitch.)
-            a pitchYA equals rollY times cos pitch.
-            a pitchYB equals z times sin pitch.
-            a pitchY equals pitchYA minus pitchYB.
+            - Rotate around X: Pitch.
+            a pitch ya equals roll y times cos pitch.
+            a pitch yb equals z times sin pitch.
+            a pitch y equals pitch ya minus pitch yb.
 
-            a pitchZA equals rollY times sin pitch.
-            a pitchZB equals z times cos pitch.
-            a pitchZ equals pitchZA plus pitchZB.
+            a pitch za equals roll y times sin pitch.
+            a pitch zb equals z times cos pitch.
+            a pitch z equals pitch za plus pitch zb.
 
-            (Rotate around Y: Yaw.)
-            a rotatedXA equals rollX times cos yaw.
-            a rotatedXB equals pitchZ times sin yaw.
-            a rotatedX equals rotatedXA plus rotatedXB.
+            - Rotate around Y: Yaw.
+            a rotated xa equals roll x times cos yaw.
+            a rotated xb equals pitch z times sin yaw.
+            a rotated x equals rotated xa plus rotated xb.
 
-            a rotatedZA equals pitchZ times cos yaw.
-            a rotatedZB equals rollX times sin yaw.
-            a rotatedZ equals rotatedZA minus rotatedZB.
+            a rotated za equals pitch z times cos yaw.
+            a rotated zb equals roll x times sin yaw.
+            a rotated z equals rotated za minus rotated zb.
 
-            a rotatedY equals pitchY.
+            a rotated y equals pitch y.
 
-            (Project the 3D point.)
-            a screenX equals rotatedX times scale over do rotatedZ plus distance. stop.
-            a screenY equals rotatedY times scale over do rotatedZ plus distance. stop.
+            - Project the 3D point.
+            a screen x equals rotated x times scale over do rotated z plus distance. stop.
+            a screen y equals rotated y times scale over do rotated z plus distance. stop.
 
-            a pixelX equals centerX plus screenX.
-            a pixelY equals centerY minus do screenY times 0.5. stop.
+            a pixel x equals center x plus screen x.
+            a pixel y equals center y minus do screen y times 0.5. stop.
 
-            a gridX equals round pixelX.
-            a gridY equals round pixelY.
+            a grid x equals round pixel x.
+            a grid y equals round pixel y.
 
-            (Calculate the surface normal.)
-            a normalX equals cos angle times cos angle b.
-            a normalY equals cos angle times sin angle b.
-            a normalZ equals sin angle.
+            - Calculate the surface normal.
+            a normal x equals cos angle times cos angle b.
+            a normal y equals cos angle times sin angle b.
+            a normal z equals sin angle.
 
-            (Rotate normal around Z: Roll.)
-            a rollNormalXA equals normalX times cos roll.
-            a rollNormalXB equals normalY times sin roll.
-            a rollNormalX equals rollNormalXA minus rollNormalXB.
+            - Rotate normal around Z: Roll.
+            a roll normal xa equals normal x times cos roll.
+            a roll normal xb equals normal y times sin roll.
+            a roll normal x equals roll normal xa minus roll normal xb.
 
-            a rollNormalYA equals normalX times sin roll.
-            a rollNormalYB equals normalY times cos roll.
-            a rollNormalY equals rollNormalYA plus rollNormalYB.
+            a roll normal ya equals normal x times sin roll.
+            a roll normal yb equals normal y times cos roll.
+            a roll normal y equals roll normal ya plus roll normal yb.
 
-            (Rotate normal around X: Pitch.)
-            a pitchNormalYA equals rollNormalY times cos pitch.
-            a pitchNormalYB equals normalZ times sin pitch.
-            a pitchNormalY equals pitchNormalYA minus pitchNormalYB.
+            - Rotate normal around X: Pitch.
+            a pitch normal ya equals roll normal y times cos pitch.
+            a pitch normal yb equals normal z times sin pitch.
+            a pitch normal y equals pitch normal ya minus pitch normal yb.
 
-            a pitchNormalZA equals rollNormalY times sin pitch.
-            a pitchNormalZB equals normalZ times cos pitch.
-            a pitchNormalZ equals pitchNormalZA plus pitchNormalZB.
+            a pitch normal za equals roll normal y times sin pitch.
+            a pitch normal zb equals normal z times cos pitch.
+            a pitch normal z equals pitch normal za plus pitch normal zb.
 
-            (Rotate normal around Y: Yaw.)
-            a rotatedNormalXA equals rollNormalX times cos yaw.
-            a rotatedNormalXB equals pitchNormalZ times sin yaw.
-            a rotatedNormalX equals rotatedNormalXA plus rotatedNormalXB.
+            - Rotate normal around Y: Yaw.
+            a rotated normal xa equals roll normal x times cos yaw.
+            a rotated normal xb equals pitch normal z times sin yaw.
+            a rotated normal x equals rotated normal xa plus rotated normal xb.
 
-            a rotatedNormalZA equals pitchNormalZ times cos yaw.
-            a rotatedNormalZB equals rollNormalX times sin yaw.
-            a rotatedNormalZ equals rotatedNormalZA minus rotatedNormalZB.
+            a rotated normal za equals pitch normal z times cos yaw.
+            a rotated normal zb equals roll normal x times sin yaw.
+            a rotated normal z equals rotated normal za minus rotated normal zb.
 
-            a rotatedNormalY equals pitchNormalY.
+            a rotated normal y equals pitch normal y.
 
-            (Calculate directional lighting.)
-            a brightnessA equals rotatedNormalX times 0.371.
-            a brightnessB equals rotatedNormalY times 0.557.
-            a brightnessC equals rotatedNormalZ times 0.743.
+            - Calculate directional lighting.
+            a brightness a equals rotated normal x times 0.371.
+            a brightness b equals rotated normal y times 0.557.
+            a brightness c equals rotated normal z times 0.743.
 
-            a brightness equals brightnessA plus brightnessB.
-            brightness equals brightness plus brightnessC.
+            a brightness equals brightness a plus brightness b.
+            brightness equals brightness plus brightness c.
 
-            (Convert brightness into a palette index.)
+            - Convert brightness into a palette index.
             brightness equals brightness plus 1.
             brightness equals brightness times 11.
 
             a shade equals round brightness.
 
-            (Depth test and draw the pixel.)
-            if gridX is greater than -1, gridX is less than width, gridY is greater than -1, and gridY is less than height then do
-                a depth equals rotatedZ plus distance.
-                an oldDepth equals depthBuffer get gridY by gridX.
+            - Depth test and draw the pixel.
+            if grid x is greater than -1, grid x is less than width, grid y is greater than -1, and grid y is less than height then do
+                a depth equals rotated z plus distance.
+                an old depth equals depth buffer get grid y by grid x.
 
-                if depth is less than oldDepth then do
-                    depthBuffer set gridY by gridX to depth.
-                    screen set gridY by gridX to shade.
+                if depth is less than old depth then do
+                    depth buffer set grid y by grid x to depth.
+                    screen set grid y by grid x to shade.
                 stop.
             stop.
 
@@ -151,7 +152,7 @@ while true do
         angle equals angle plus radian.
     stop.
 
-    (Build the complete frame before printing.)
+    - Build the complete frame before printing.
     an output equals "".
     a row equals 0.
 
@@ -168,13 +169,11 @@ while true do
         row equals row plus 1.
     stop.
 
-    (Display the frame.)
+    - Display the frame.
     write output.
 
-    (Animate all three rotation axes.)
+    - Animate all three rotation axes.
     yaw equals yaw plus 0.04.
     pitch equals pitch plus 0.025.
-    roll equals roll plus 0.015.
-
-    wait 50.
+        roll equals roll plus 0.015.
 stop.

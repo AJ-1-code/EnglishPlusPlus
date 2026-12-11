@@ -1,0 +1,22 @@
+- Needs the dictionaries library installed first:
+-     english research examples/libraries/DictionariesLib.java
+cite dictionaries.
+
+a dict equals dictionary.
+a dict2 equals dictionary with 1 as "hello", 2 as "world", and 3 as "!".
+
+dict define 4 as "hello world!".
+dict2 define 4 as "four".
+
+print dict.
+print dict2.
+print dict2 get 4.
+print length of dict2.
+
+if dict2 contains 3 then print "has a 3".
+dict2 forget 3.
+print dict2 keys.
+
+for key in dict2 do
+    print key.
+stop.

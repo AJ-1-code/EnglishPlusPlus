@@ -1,0 +1,24 @@
+- A pure-EPP library: private helpers, a shared constant, and a shared essay.
+cite math.
+
+the pi times two equals pi times 2.
+
+to square use number do
+    give back number times number.
+stop.
+
+to circle area use radius do
+    give back round (pi times square using radius).
+stop.
+
+an essay about rectangle equals header do
+    a width equals 1.
+    a height equals 1.
+stop. body do
+    to area do
+        give back width times height.
+    stop.
+stop. closing do
+stop.
+
+share circle area, pi times two, and rectangle.

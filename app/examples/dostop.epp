@@ -1,59 +1,59 @@
-(# 1. Basic expression grouping)
+- # 1. Basic expression grouping
 
 a number equals 10.
 a result equals do number plus 5. stop.
 print result.
 
-(# 2. Arithmetic grouping)
+- # 2. Arithmetic grouping
 
 an x equals 10.
 a y equals 3.
 an arithmetic result equals do x plus y times 2. stop.
 print arithmetic result.
 
-(# 3. String concatenation)
+- # 3. String concatenation
 
 a name equals "Alex".
 an age equals 20.
 print "Hello " plus name plus ", next year you are " plus do age plus 1. stop.
 
-(# 4. Variable reassignment)
+- # 4. Variable reassignment
 
 a score equals 10.
 score equals do score times 2. stop.
 print score.
 
-(# 5. Debug)
+- # 5. Debug
 
 a value equals 8.
 debug do value plus 12. stop.
 
-(# 6. Conditional assignment)
+- # 6. Conditional assignment
 
 x equals 10.
 a conditional result equals 100 if do x plus 5. stop. is greater than 12 else it equals 0.
 print conditional result.
 
-(# 7. If condition)
+- # 7. If condition
 
 if do x plus 5. stop. is greater than 12 then
     print "If condition passed".
 
-(# 8. Basic do block)
+- # 8. Basic do block
 
 do
     a block value equals 10.
     print block value.
 stop.
 
-(# 9. Expression inside a do block)
+- # 9. Expression inside a do block
 
 do
     a block number equals 10.
     print do block number plus 5. stop.
 stop.
 
-(# 10. Nested do blocks)
+- # 10. Nested do blocks
 
 do
     an outer number equals 5.
@@ -64,7 +64,7 @@ do
     stop.
 stop.
 
-(# 11. Expression group inside an if block)
+- # 11. Expression group inside an if block
 
 a condition number equals 10.
 
@@ -72,7 +72,7 @@ if do condition number plus 5. stop. is greater than 12 do
     print "Expression inside if passed".
 stop.
 
-(# 12. While condition)
+- # 12. While condition
 
 a counter equals 0.
 
@@ -81,25 +81,25 @@ while do counter plus 1. stop. is less than 5 do
     counter equals counter plus 1.
 stop.
 
-(# 13. For loop with expression in its body)
+- # 13. For loop with expression in its body
 
 for i from 1 to 3 do
     print do i times 10. stop.
 stop.
 
-(# 14. Multiple expression groups)
+- # 14. Multiple expression groups
 
 a first number equals 10.
 a second number equals 20.
 
 print do first number plus 5. stop. plus do second number times 2. stop.
 
-(# 15. Nested expression groups)
+- # 15. Nested expression groups
 
 a nested number equals 10.
 print do nested number plus do 5 times 2. stop. stop.
 
-(# 16. Expression groups inside a list)
+- # 16. Expression groups inside a list
 
 a list number equals 5.
 a test numbers equals list of do list number plus 1. stop., do list number times 2. stop., and 20.

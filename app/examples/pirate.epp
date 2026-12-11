@@ -1,0 +1,19 @@
+- Dialects change the words EPP understands. The standard words still work.
+set dialect to pirate.
+
+aye gold be 10.
+aye silver be 5.
+aye crew be haul of 1, 2, 3.
+
+bellow gold plus silver.
+crew stow 4.
+should gold is greater than silver tharfore bellow "rich".
+
+fer mate in crew do
+    bellow mate.
+avast.
+
+to hail use name text do
+    hand over "ahoy " plus name text.
+avast.
+bellow hail using "matey".

@@ -1,0 +1,15 @@
+- Uses the EPP library 'player' (player.epp, next to this file).
+- It never cites 'players': the Java values keep working anyway.
+cite player.
+
+a hero equals create player.
+print hero's x.
+hero's name equals "Ada".
+
+a sidekick equals hero.
+sidekick's x equals 99.
+print describe player hero.
+
+a party equals list of hero, sidekick.
+print party.
+print type of hero.

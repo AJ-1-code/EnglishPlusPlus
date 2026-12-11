@@ -1,0 +1,9 @@
+- Plain 'cite' makes names available as they are, and also as "library's name".
+- 'as' gives the library a shorter name for that second way.
+cite math as m.
+
+print round 2.6.
+print m's round 2.6.
+print math's round 2.6.
+print m's max using 3 and 9.
+print m's pi.
