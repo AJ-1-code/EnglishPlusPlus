@@ -63,6 +63,8 @@ English++ includes:
 - **Custom dialects:** Change vocabulary, punctuation, operators, and block syntax.
 - **VS Code support:** Syntax highlighting, `.epp` file recognition, a custom file icon, and a Run command.
 
+---
+
 ## Getting Started
 
 ### Requirements
@@ -78,7 +80,7 @@ You can check whether Java is installed by opening a terminal and running:
 java -version
 ```
 
-If Java is not installed, download it from [Adoptium](https://adoptium.net/).
+If Java is not installed, download it.
 
 ### Installing English++
 
@@ -137,9 +139,9 @@ Congratulations! You've written and executed your first English++ program.
 
 ---
 
-# Language Basics
+## Language Basics
 
-## Statements and Punctuation
+### Statements and Punctuation
 
 English++ is designed around readable statements.
 
@@ -164,7 +166,7 @@ Blocks are used by conditions, loops, and other language structures.
 
 Parentheses are also available for grouping expressions.
 
-## Variables
+### Variables
 
 Variables store values that can be used and changed throughout a program.
 
@@ -200,7 +202,7 @@ print score.
 
 Variable names are resolved using the names already introduced in the current scope. This allows English++ to distinguish multi-word identifiers from ordinary words.
 
-## Data Types
+### Data Types
 
 English++ supports several fundamental value types.
 
@@ -228,9 +230,7 @@ a message equals "Hello\nWorld".
 print message.
 ```
 
----
-
-## Output
+### Output
 
 Use `print` to display a value followed by a newline:
 
@@ -258,9 +258,7 @@ Use `wipe` to clear the terminal:
 wipe.
 ```
 
----
-
-## Comments
+### Comments
 
 Comments allow you to write notes that are ignored by the interpreter.
 
@@ -276,7 +274,7 @@ Comments are useful for documenting what a program does and explaining complicat
 
 ---
 
-# Expressions and Mathematics
+## Expressions and Mathematics
 
 English++ supports mathematical expressions using readable operators.
 
@@ -307,7 +305,7 @@ These operations provide the foundation for more complicated calculations.
 
 ---
 
-# Conditions
+## Conditions
 
 Conditions allow a program to make decisions.
 
@@ -399,11 +397,11 @@ The expression chooses one value when the condition is true and another when it 
 
 ---
 
-# Loops
+## Loops
 
 Loops allow you to repeat instructions.
 
-## While loops
+### While loops
 
 A `while` loop repeats as long as its condition is true.
 
@@ -422,7 +420,7 @@ A single statement can also be used with `then`:
 while counter is less than 5 then counter equals counter plus 1.
 ```
 
-## Counting loops
+### Counting loops
 
 Use `for ... from ... to` to count through a range.
 
@@ -440,7 +438,7 @@ for i from 0 to 100 by 10 do
 stop.
 ```
 
-## For-each loops
+### For-each loops
 
 Use `for ... in` to iterate over a collection:
 
@@ -450,7 +448,7 @@ for item in my list do
 stop.
 ```
 
-## Leaving and skipping iterations
+### Leaving and skipping iterations
 
 Use `leave.` to exit the current loop:
 
@@ -472,7 +470,7 @@ stop.
 
 ---
 
-# Lists and Grids
+## Lists and Grids
 
 Lists store multiple values in an ordered collection.
 
@@ -537,7 +535,7 @@ This sets the value at the specified grid position.
 
 ---
 
-# Error Handling
+## Error Handling
 
 English++ supports structured error handling using `try`, `catch`, and `else`.
 
@@ -583,7 +581,7 @@ This makes it possible to handle expected runtime failures without immediately t
 
 ---
 
-# Essays and Objects
+## Essays and Objects
 
 English++ uses **essays** to define custom object types.
 
@@ -673,7 +671,7 @@ Essays provide a way to organize related data and behavior into reusable object 
 
 ---
 
-# Libraries
+## Libraries
 
 One of English++'s most important features is its extensible library system.
 
@@ -694,7 +692,7 @@ print shout greeting.
 
 Library names are written in lowercase.
 
-## Using EPP Libraries
+### Using EPP Libraries
 
 EPP libraries are ordinary `.epp` files that provide additional English++ functionality.
 
@@ -718,7 +716,7 @@ A one-argument function can be called without `using`. For multiple arguments, u
 
 EPP libraries can be installed and reused by other programs.
 
-## Using Java Libraries
+### Using Java Libraries
 
 Java libraries allow developers to extend English++ with functionality that would be difficult or impractical to implement directly in EPP.
 
@@ -739,7 +737,7 @@ For example, a Java library can expose a custom `player` value with properties a
 
 Custom values retain their underlying Java object identity when passed through the EPP value system.
 
-## Installing Libraries
+### Installing Libraries
 
 English++ includes a command called `research` for installing libraries and dialects.
 
@@ -769,7 +767,7 @@ english research casual.dialect
 
 After installation, the library or dialect can be used by programs from any working directory.
 
-### Installing Java source libraries
+#### Installing Java source libraries
 
 When installing a `.java` library, English++ compiles the source automatically.
 
@@ -779,7 +777,7 @@ If you only have a JRE, you can compile the library separately and install its r
 
 ---
 
-# Dialects
+## Dialects
 
 English++ supports custom dialects that can change how programs are written.
 
@@ -800,7 +798,7 @@ stop.
 
 A dialect can provide an alternative form resembling conventional programming languages:
 
-```text
+```javascript
 if x == 1 then {
     print 3;
 }
@@ -832,7 +830,7 @@ Once installed, it can be selected by any English++ program.
 
 ---
 
-# Command-Line Usage
+## Command-Line Usage
 
 English++ can be run from the Windows terminal.
 
@@ -862,7 +860,7 @@ The `english` command is made available through the installation directory being
 
 ---
 
-# VS Code Integration
+## VS Code Integration
 
 English++ includes a Visual Studio Code extension for `.epp` files.
 
@@ -892,7 +890,7 @@ The default keyboard shortcut is:
 
 ---
 
-# Project Structure
+## Project Structure
 
 The installed English++ directory is:
 
@@ -928,7 +926,7 @@ The interpreter discovers installed libraries and dialects from these directorie
 
 ---
 
-# Building from Source
+## Building from Source
 
 English++ is implemented in Java.
 
@@ -942,7 +940,7 @@ Developers interested in modifying the interpreter or contributing to the projec
 
 ### Getting the source
 
-```powershell
+```bash
 git clone <repository-url>
 ```
 
@@ -974,7 +972,7 @@ The VS Code extension is maintained separately and packaged as a `.vsix` file.
 
 ---
 
-# Contributing
+## Contributing
 
 Contributions, suggestions, bug reports, and ideas are welcome!
 
@@ -992,9 +990,9 @@ When contributing language features, try to preserve the central goal of English
 
 ---
 
-# License
+## License
 
-See [LICENSE](LICENSE) for the license and terms of use.
+See LICENSE for the license and terms of use.
 
 ---
 
