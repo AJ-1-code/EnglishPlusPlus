@@ -41,7 +41,6 @@ public class Parser {
 
     private int loopDepth = 0;
     private int methodDepth = 0;
-    private int lastExpressionGroupEnd = -1;
     private boolean groupedExpressionEndedStatement = false;
     private boolean parsingGridDimensions = false;
 
@@ -94,7 +93,7 @@ public class Parser {
         return new Stmt.Block(start, statements, false);
     }
 
-    // Functions this file defines, by name.
+    /** Functions this file defines, by name. */
     public Map<String, FunctionRef> functions() { return functions; }
 
     public Set<String> sharedFunctions() { return sharedFunctions; }
@@ -103,15 +102,17 @@ public class Parser {
 
     public Set<String> sharedConstants() { return sharedConstants; }
 
-    // Only the top level of a file may define functions or share things.
+    /** Only the top level of a file may define functions or share things. */
     private Stmt parseTopLevelStatement() {
         if (check(TokenType.TO)) return parseFunctionDefinition();
         if (check(TokenType.SHARE)) return parseShare();
         return parseStatement();
     }
 
-    // Finds every top-level "to name use inputs do" before parsing, so a function can be called
-    // before the place where it is defined. Only the name and the number of inputs matter here.
+    /**
+     * Finds every top-level "to name use inputs do" before parsing, so a function can be called
+     * before the place where it is defined. Only the name and the number of inputs matter here.
+     */
     private void prescanFunctions() {
         int depth = 0;
 
@@ -122,7 +123,7 @@ public class Parser {
                 depth++;
             } else if (token.type == TokenType.STOP) {
                 depth = Math.max(0, depth - 1);
-            } else if (token.type == TokenType.TO && depth == 0 && (i == pos || tokens[i - 1].type == TokenType.PERIOD)) {
+            } else if (token.type == TokenType.TO && depth == 0 && (i == pos || tokens[i - 1].type == TokenType.PERIOD || tokens[i - 1].type == TokenType.STOP)) {
                 int j = i + 1;
                 List<String> words = new ArrayList<>();
 
@@ -184,7 +185,7 @@ public class Parser {
         return new Stmt.FunctionDef(to, function);
     }
 
-    // share create player and describe player.
+    /** share create player and describe player. */
     private Stmt parseShare() {
         Token share = advance();
         List<String> names = new ArrayList<>();
@@ -214,7 +215,7 @@ public class Parser {
         return new Stmt.Share(share, names);
     }
 
-    // Checks that everything named in a 'share' sentence exists, and sorts it by kind.
+    /** Checks that everything named in a 'share' sentence exists, and sorts it by kind. */
     private void resolveShares() {
         for (Shared shared : sharedNames) {
             String name = shared.name();
@@ -235,7 +236,6 @@ public class Parser {
         }
     }
 
-    // Parses a single statement.
     private Stmt parseStatement() {
         Token first = peek();
 
@@ -253,7 +253,7 @@ public class Parser {
             case CHECK: return parseCheck();
             case WHEN:
                 throw new EppError("SyntaxError", first, sourceLines,
-                    "'when' only belongs inside a 'check ... do ... stop.' block.",
+                    "'when' only belongs inside a 'check ... do ... stop' block.",
                     "Write: check x do when 1 then ... otherwise ... stop.");
             case WHILE: return parseWhile();
             case FOR: return parseFor();
@@ -293,16 +293,19 @@ public class Parser {
             case SHARE:
                 throw new EppError("SyntaxError", first, sourceLines,
                     "'share' can only be used at the top level of a file.",
-                    "Move this 'share' out of any 'do ... stop.' block.");
+                    "Move this 'share' out of any 'do ... stop' block.");
             case TO:
                 throw new EppError("SyntaxError", first, sourceLines,
                     "A function can only be defined at the top level of a file.",
-                    "Move this 'to ... do ... stop.' out of any other 'do ... stop.' block.");
+                    "Move this 'to ... do ... stop' out of any other 'do ... stop' block.");
             case STOP:
                 throw new EppError("SyntaxError", first, sourceLines,
                     "Found 'stop' but there is no open 'do' block to close.",
-                    "Remove this 'stop.' or add the 'do' it belongs to.");
+                    "Remove this 'stop' or add the 'do' it belongs to.");
             case OTHERWISE:
+                throw new EppError("SyntaxError", first, sourceLines,
+                    "'otherwise' needs an 'if' before it.",
+                    "Write: if x is 1 then ... otherwise ...");
             case WAIT: return parseWait();
             case END: return parseEnd();
             case ELSE:
@@ -430,15 +433,9 @@ public class Parser {
         return "this";
     }
 
-    // value, or: value if condition else it equals other
+    /** value, or: value if condition else it equals other */
     private Expr parseValueMaybeConditional() {
         Expr value = parseExpression();
-
-        // A grouped expression ending in stop. has already ended
-        // the entire statement, so a following 'if' starts a new statement.
-        if (lastExpressionGroupEnd == pos - 1) {
-            return value;
-        }
 
         if (check(TokenType.IF)) {
             Token ifToken = advance();
@@ -579,6 +576,23 @@ public class Parser {
             }
 
             default: {
+                // thing set at using 1, 0, 1 to value.
+                if (check(TokenType.AT)) {
+                    advance();
+                    expect(TokenType.USING, "SyntaxError",
+                        "Expected 'using' after 'set at'.",
+                        "Write: arr set at using 1, 0, 1 to 5.");
+                    List<Expr> indices = parseItems();
+
+                    expect(TokenType.TO, "SyntaxError",
+                        "Expected 'to' before the new value.",
+                        "Write: arr set at using 1, 0, 1 to 5.");
+
+                    Expr value = parseExpression();
+                    expectPeriod();
+                    return new Stmt.IndexSet(op, target, indices, value);
+                }
+
                 Expr first = parseOperand();
                 Expr second = null;
 
@@ -610,7 +624,7 @@ public class Parser {
         Expr condition = parseCondition();
         branches.add(new Stmt.Branch(condition, parseBody(ifToken, "if")));
 
-        while (check(TokenType.OR) && peekAt(1).type == TokenType.IF) {
+        while ((check(TokenType.OR) || check(TokenType.ELSE)) && peekAt(1).type == TokenType.IF) {
             advance();
             Token elif = advance();
             Expr elifCondition = parseCondition();
@@ -619,7 +633,8 @@ public class Parser {
 
         Stmt otherwise = null;
 
-        if (check(TokenType.OTHERWISE)) {
+        // "else" means "otherwise" after an if.
+        if (check(TokenType.OTHERWISE) || check(TokenType.ELSE)) {
             Token otherwiseToken = advance();
 
             otherwise = parseBodyOrSentence(otherwiseToken, "otherwise");
@@ -628,7 +643,7 @@ public class Parser {
         return new Stmt.If(ifToken, branches, otherwise);
     }
 
-    // check x do when 1 then ... when 2, 3, or 4 do ... stop. otherwise ... stop.
+    /** check x do when 1 then ... when 2, 3, or 4 do ... stop otherwise ... stop. */
     private Stmt parseCheck() {
         Token checkToken = advance();
         Expr subject = parseExpression();
@@ -647,7 +662,7 @@ public class Parser {
                 if (otherwise != null) {
                     throw new EppError("SyntaxError", when, sourceLines,
                         "'when' can't come after 'otherwise'.",
-                        "Put 'otherwise' last, just before 'stop.'");
+                        "Put 'otherwise' last, just before 'stop'");
                 }
 
                 List<Expr> values = new ArrayList<>();
@@ -678,21 +693,19 @@ public class Parser {
 
             } else if (check(TokenType.STOP)) {
                 advance();
-                expect(TokenType.PERIOD, "SyntaxError",
-                    "Expected '.' after 'stop'.",
-                    "Write 'stop.' to close the 'check'.");
+                acceptOptionalPeriod();
                 break;
 
             } else {
                 if (check(TokenType.EOF)) {
                     throw new EppError("SyntaxError", checkToken, sourceLines,
                         "This 'check' is never closed.",
-                        "Finish it with 'stop.'");
+                        "Finish it with 'stop'");
                 }
 
                 throw new EppError("SyntaxError", peek(), sourceLines,
-                    "Expected 'when', 'otherwise', or 'stop.' inside this 'check', but found '" + peek().value + "'.",
-                    "Each case starts with 'when'; finish the check with 'stop.'");
+                    "Expected 'when', 'otherwise', or 'stop' inside this 'check', but found '" + peek().value + "'.",
+                    "Each case starts with 'when'; finish the check with 'stop'");
             }
         }
 
@@ -812,7 +825,7 @@ public class Parser {
         if (methodDepth == 0) {
             throw new EppError("SyntaxError", give, sourceLines,
                 "'give back' only makes sense inside a method.",
-                "Define a method with 'to <name> use <inputs> do ... stop.' inside an essay's body.");
+                "Define a method with 'to <name> use <inputs> do ... stop' inside an essay's body.");
         }
 
         Expr value = null;
@@ -865,11 +878,11 @@ public class Parser {
         return new Stmt.Try(tryToken, body, catchBody, catchVariable, elseBody);
     }
 
-    // do ... stop.  When ownScope is false, names stay visible to the caller (essay headers).
+    /** do ... stop  When ownScope is false, names stay visible to the caller (essay headers). */
     private Stmt.Block parseBlock(boolean ownScope, boolean runtimeScope) {
         Token doToken = expect(TokenType.DO, "SyntaxError",
             "Expected 'do' to open a block.",
-            "Write 'do' and close the block with 'stop.'.");
+            "Write 'do' and close the block with 'stop'");
 
         if (ownScope) nameScopes.push(new HashSet<>());
 
@@ -879,15 +892,15 @@ public class Parser {
             while (!check(TokenType.STOP)) {
                 if (check(TokenType.EOF)) {
                     throw new EppError("SyntaxError", doToken, sourceLines,
-                        "Unclosed 'do' block: I never found its 'stop.'.",
-                        "Add 'stop.' to close your 'do' block.");
+                        "Unclosed 'do' block: I never found its 'stop'.",
+                        "Add 'stop' to close your 'do' block.");
                 }
 
                 statements.add(parseStatement());
             }
 
             advance();
-            expectStatementPeriod();;
+            acceptOptionalPeriod();
         } finally {
             if (ownScope) nameScopes.pop();
         }
@@ -895,7 +908,7 @@ public class Parser {
         return new Stmt.Block(doToken, statements, runtimeScope);
     }
 
-    // Like parseBody, but a bare sentence is also accepted (try, catch, else).
+    /** Like parseBody, but a bare sentence is also accepted (try, catch, else). */
     private Stmt parseBodyOrSentence(Token owner, String what) {
         if (check(TokenType.DO) || check(TokenType.THEN)) {
             return parseBody(owner, what);
@@ -904,7 +917,6 @@ public class Parser {
         return parseStatement();
     }
 
-    // Parses a body, which can be a 'do ... stop.' block or a single sentence after 'then'.
     private Stmt parseBody(Token owner, String what) {
         if (check(TokenType.DO)) {
             return parseBlock(true, true);
@@ -917,7 +929,7 @@ public class Parser {
 
         throw new EppError("SyntaxError", peek(), sourceLines,
             "Expected 'then' or 'do' after your '" + what + "' part.",
-            "Add 'then' (one sentence) or 'do ... stop.' (several sentences).");
+            "Add 'then' (one sentence) or 'do ... stop' (several sentences).");
     }
 
     private Stmt parseClassDefinition(Token article) {
@@ -928,14 +940,14 @@ public class Parser {
         List<Token> words = readWords(
             "GrammarError",
             "Expected a name after 'essay about'.",
-            "Write: an essay about dog equals header do ... stop. body do ... stop. closing do ... stop.",
+            "Write: an essay about dog equals header do ... stop body do ... stop closing do ... stop",
             TokenType.EQUALS, TokenType.IS);
 
         String name = joinWords(words);
 
         expectEquals(
             "Expected 'equals' after 'essay about " + name + "'.",
-            "Write: an essay about " + name + " equals header do ... stop. body do ... stop. closing do ... stop.");
+            "Write: an essay about " + name + " equals header do ... stop body do ... stop closing do ... stop");
 
         classNames.add(name);
 
@@ -949,40 +961,40 @@ public class Parser {
         try {
             expect(TokenType.HEADER, "SyntaxError",
                 "An essay must begin with 'header do'.",
-                "Write: header do ... stop.");
+                "Write: header do ... stop");
             Stmt.Block header = parseBlock(false, false);
 
             expect(TokenType.BODY, "SyntaxError",
                 "Expected 'body do' after the header.",
-                "Write: body do ... stop.");
+                "Write: body do ... stop");
             Token bodyDo = expect(TokenType.DO, "SyntaxError",
                 "Expected 'do' after 'body'.",
-                "Write: body do ... stop.");
+                "Write: body do ... stop");
 
             List<Stmt.MethodDef> methods = new ArrayList<>();
 
             while (!check(TokenType.STOP)) {
                 if (check(TokenType.EOF)) {
                     throw new EppError("SyntaxError", bodyDo, sourceLines,
-                        "Unclosed 'body do' block: I never found its 'stop.'.",
-                        "Add 'stop.' to close the body.");
+                        "Unclosed 'body do' block: I never found its 'stop'.",
+                        "Add 'stop' to close the body.");
                 }
 
                 if (!check(TokenType.TO)) {
                     throw new EppError("SyntaxError", peek(), sourceLines,
                         "Inside 'body do' you can only define methods.",
-                        "Write: to bark use size do ... stop.");
+                        "Write: to bark use size do ... stop");
                 }
 
                 methods.add(parseMethod());
             }
 
-            advance(); 
-            expectStatementPeriod();
+            advance();
+            acceptOptionalPeriod();
 
             expect(TokenType.CLOSING, "SyntaxError",
                 "Expected 'closing do' after the body.",
-                "Write: closing do ... stop.");
+                "Write: closing do ... stop");
             Stmt.Block closing = parseBlock(true, true);
 
             return new Stmt.ClassDef(essay, name, header, methods, closing);
@@ -1015,7 +1027,7 @@ public class Parser {
         if (nameWords.isEmpty()) {
             throw new EppError("GrammarError", peek(), sourceLines,
                 "Expected a method name after 'to'.",
-                "Write: to bark use size do ... stop.");
+                "Write: to bark use size do ... stop");
         }
 
         String name = joinWords(nameWords);
@@ -1066,6 +1078,7 @@ public class Parser {
     private static final class ClauseState {
         Expr subject = null;
         CompareOp op = CompareOp.EQ;
+        boolean negated = false;
     }
 
     private Expr parseCondition() {
@@ -1131,6 +1144,30 @@ public class Parser {
         return new Token(TokenType.OR, "or", at.line, at.col);
     }
 
+    /** Looking at "(": does it hold a condition (it compares or joins things) rather than arithmetic? */
+    private boolean parenthesesHoldCondition() {
+        int depth = 0;
+
+        for (int i = 0; pos + i < tokens.length; i++) {
+            TokenType type = peekAt(i).type;
+
+            if (type == TokenType.LPAREN) {
+                depth++;
+            } else if (type == TokenType.RPAREN) {
+                depth--;
+                if (depth == 0) return false;
+            } else if (type == TokenType.EOF || type == TokenType.PERIOD) {
+                return false;
+            } else if (type == TokenType.IS || type == TokenType.EQUALS || type == TokenType.GREATER
+                    || type == TokenType.LESS || type == TokenType.AND || type == TokenType.OR
+                    || type == TokenType.NOT) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private Expr parseClause(ClauseState state) {
         //System.out.println("CONDITION: " + peek().value + " | distance known: " + isKnownName("distance") + " | scopes: " + nameScopes);
         Token first = peek();
@@ -1140,20 +1177,40 @@ public class Parser {
             return new Expr.Not(first, parseClause(state));
         }
 
-        // "x is greater than 3 and less than 5": the subject and 'is' are(shoule be) carried over.
+        // A whole condition in parentheses: "(x is 1 or y is 2) and z is 3", "not (x is 3)".
+        // Parentheses around plain arithmetic, like "(x plus 1) is 5", are handled as part of the expression.
+        if (first.type == TokenType.LPAREN && parenthesesHoldCondition()) {
+            advance();
+            Expr inner = parseCondition();
+
+            if (!check(TokenType.RPAREN)) {
+                throw new EppError("PunctuationError", first, sourceLines,
+                    "This '(' is never closed.",
+                    "Add a ')' after the condition, like: (x is 1 or y is 2).");
+            }
+
+            advance();
+            return inner;
+        }
+
+        // "x is greater than 3 and less than 5", "x < 5 or is 5": the subject is carried over.
         if (state.subject != null
-                && (first.type == TokenType.GREATER || first.type == TokenType.LESS)) {
+                && (first.type == TokenType.GREATER || first.type == TokenType.LESS
+                    || first.type == TokenType.IS || first.type == TokenType.EQUALS)) {
             return parseComparison(state.subject, state, first);
         }
 
         Expr expression = parseExpression();
 
-        if (check(TokenType.IS) || check(TokenType.EQUALS)) {
+        // "is" is optional before "greater than" and "less than": "x less than 5".
+        if (check(TokenType.IS) || check(TokenType.EQUALS)
+                || check(TokenType.GREATER) || check(TokenType.LESS)) {
             return parseComparison(expression, state, peek());
         }
 
+        // "x is not 3 and 4": the bare value repeats the comparison, including "not".
         if (state.subject != null) {
-            return new Expr.Compare(first, state.subject, state.op, expression, false, true);
+            return new Expr.Compare(first, state.subject, state.op, expression, state.negated, true);
         }
 
         return expression;
@@ -1179,11 +1236,23 @@ public class Parser {
             expect(TokenType.THAN, "GrammarError",
                 "Expected 'than' after 'greater'.", "Write 'is greater than'.");
             op = CompareOp.GT;
+
+            if (check(TokenType.OR) && peekAt(1).type == TokenType.EQUALS) {
+                advance();
+                advance();
+                op = CompareOp.GE;
+            }
         } else if (check(TokenType.LESS)) {
             advance();
             expect(TokenType.THAN, "GrammarError",
                 "Expected 'than' after 'less'.", "Write 'is less than'.");
             op = CompareOp.LT;
+
+            if (check(TokenType.OR) && peekAt(1).type == TokenType.EQUALS) {
+                advance();
+                advance();
+                op = CompareOp.LE;
+            }
         } else if (check(TokenType.EQUALS)) {
             advance();
         }
@@ -1192,6 +1261,7 @@ public class Parser {
 
         state.subject = subject;
         state.op = op;
+        state.negated = negated;
 
         return new Expr.Compare(opToken, subject, op, target, negated, false);
     }
@@ -1223,6 +1293,10 @@ public class Parser {
 
         if (!parsingGridDimensions && looksLikeGridLiteral()) {
             return parseGridLiteral();
+        }
+
+        if (!parsingGridDimensions && looksLikeArrayLiteral()) {
+            return parseArrayLiteral();
         }
 
         if (matchKnownName() != null || token.type == TokenType.IT) {
@@ -1289,54 +1363,52 @@ public class Parser {
                 return parseRead();
 
             case DO: {
+                // A grouped expression: do <expression> stop   (an older "do 1 plus 2. stop." also works)
                 Token doToken = advance();
-                //System.out.println("ENTER DO at " + doToken);
-
                 Expr expression = parseExpression();
-                //System.out.println("EXPRESSION FINISHED; next = " + peek());
 
-                if (lastExpressionGroupEnd != pos - 1) {
-                    expect(TokenType.PERIOD, "SyntaxError",
-                        "Expected '.' before 'stop'.",
-                        "Write a period before 'stop'.");
+                if (check(TokenType.PERIOD)) advance();
+
+                if (!check(TokenType.STOP)) {
+                    throw new EppError("SyntaxError", check(TokenType.EOF) || peek().newlineBefore ? doToken : peek(), sourceLines,
+                        "This grouped expression is never closed with 'stop'.",
+                        "Write: do 1 plus 2 stop");
                 }
-            
-                //System.out.println("BEFORE STOP; next = " + peek());
-            
-                expect(TokenType.STOP, "SyntaxError",
-                    "Expected 'stop' to close this expression.",
-                    "Write 'stop.' after the grouped expression.");
-            
-                expect(TokenType.PERIOD, "SyntaxError",
-                    "Expected '.' after 'stop'.",
-                    "Write 'stop.' to close the expression.");
-            
-                lastExpressionGroupEnd = pos - 1;
-                //System.out.println("EXIT DO; next = " + peek());
-            
+
+                advance();
+
+                // Older programs wrote "stop." even in the middle of a sentence. A period that is followed
+                // by something no sentence can start with belongs to the group, not to the statement.
+                if (check(TokenType.PERIOD) && continuesSentence(peekAt(1).type)) advance();
+
                 return expression;
             }
+
             case LPAREN: {
                 Token open = advance();
                 Expr inner = parseExpression();
+
                 if (!check(TokenType.RPAREN)) {
                     throw new EppError("PunctuationError", open, sourceLines,
                         "This '(' is never closed.",
                         "Add a ')' after the grouped expression, like: (1 plus 2) times 3.");
                 }
+
                 advance();
                 return inner;
             }
+
             case IDENTIFIER: {
                 if (atQualifier()) return parseQualified();
                 LibMatch library = matchLibraryWord();
                 if (library != null) return parseLibraryUse(library);
                 throw unknownVariable(token);
             }
+
             default:
                 throw new EppError("SyntaxError", token, sourceLines,
-                "Expected a value or variable, but found '" + token.value + "'.",
-                "Provide a string, number, boolean, list, or existing variable name.");
+                    "Expected a value or variable, but found '" + token.value + "'.",
+                    "Provide a string, number, boolean, list, or existing variable name.");
         }
     }
 
@@ -1369,6 +1441,72 @@ public class Parser {
         }
 
         return false;
+    }
+
+    /**
+     * Is this "2 by 3 by 3 array"? The dimensions are numbers or names joined by 'by' (or simple math),
+     * followed by the word 'array'. 'array' is an ordinary word, so a variable can still be called that.
+     */
+    private boolean looksLikeArrayLiteral() {
+        boolean sawBy = false;
+        boolean startsWithNumber = peek().type == TokenType.NUMBER;
+
+        for (int i = 0; pos + i < tokens.length; i++) {
+            Token token = peekAt(i);
+
+            if (token.type == TokenType.IDENTIFIER && token.value.equals("array")) {
+                return i > 0 && (sawBy || startsWithNumber);
+            }
+
+            switch (token.type) {
+                case BY -> sawBy = true;
+                case NUMBER, IDENTIFIER, PLUS, MINUS, TIMES, OVER, POWER, ROOT, MODULO, LPAREN, RPAREN -> { }
+                default -> { return false; }
+            }
+        }
+
+        return false;
+    }
+
+    /** 2 by 3 by 3 array, 2 by 2 array of 1, 2, 3, and 4, or 3 by 3 by 3 array of 0s. */
+    private Expr parseArrayLiteral() {
+        Token arrayAt = peek();
+        List<Expr> dims = new ArrayList<>();
+
+        boolean previous = parsingGridDimensions;
+        parsingGridDimensions = true;
+
+        try {
+            dims.add(parseExpression());
+
+            while (check(TokenType.BY)) {
+                advance();
+                dims.add(parseExpression());
+            }
+
+            if (!(check(TokenType.IDENTIFIER) && peek().value.equals("array"))) {
+                throw new EppError("SyntaxError", peek(), sourceLines,
+                    "Expected 'array' after the dimensions.",
+                    "Write: an arr equals 2 by 3 by 3 array.");
+            }
+            advance();
+        } finally {
+            parsingGridDimensions = previous;
+        }
+
+        if (check(TokenType.OF)) {
+            advance();
+
+            if (check(TokenType.PLURAL_NUMBER)) {
+                Token fill = advance();
+                return new Expr.ArrayLiteral(arrayAt, dims, null,
+                    new Expr.Literal(fill, EppValue.number(Double.parseDouble(fill.value))));
+            }
+
+            return new Expr.ArrayLiteral(arrayAt, dims, parseItems(), null);
+        }
+
+        return new Expr.ArrayLiteral(arrayAt, dims, null, null);
     }
 
     private Expr parseGridLiteral() {
@@ -1474,7 +1612,7 @@ public class Parser {
         return new Expr.ReadInput(read, kind, prompt);
     }
 
-    // A name (or 'it') followed by 's fields, method calls, get and contains.
+    /** A name (or 'it') followed by 's fields, method calls, get and contains. */
     private Expr parsePrimaryChain(boolean statementMode) {
         Expr expression;
         NameMatch match = matchKnownName();
@@ -1497,7 +1635,7 @@ public class Parser {
                 advance();
                 expression = new Expr.Field(next, expression, readFieldName());
 
-            } else if (next.type == TokenType.IDENTIFIER) {
+            } else if (next.type == TokenType.IDENTIFIER && !(parsingGridDimensions && next.value.equals("array"))) {
                 List<Token> words = new ArrayList<>();
                 while (check(TokenType.IDENTIFIER)) {
                     words.add(advance());
@@ -1505,6 +1643,15 @@ public class Parser {
 
                 List<Expr> args = check(TokenType.USING) ? parseArguments() : new ArrayList<>();
                 expression = new Expr.MethodCall(words.get(0), expression, joinWords(words), args);
+
+            } else if (!statementMode && next.type == TokenType.GET && peekAt(1).type == TokenType.AT) {
+                // thing get at using 1, 0, 1
+                advance();
+                advance();
+                expect(TokenType.USING, "SyntaxError",
+                    "Expected 'using' after 'get at'.",
+                    "Write: arr get at using 1, 0, 1.");
+                expression = new Expr.GetAt(next, expression, parseItems());
 
             } else if (!statementMode && next.type == TokenType.GET) {
                 advance();
@@ -1556,7 +1703,7 @@ public class Parser {
         return parseItems();
     }
 
-    // One item, or several joined by commas and/or 'and': "a and b", "a, b, c", "a, b, and c".
+    /** One item, or several joined by commas and/or 'and': "a and b", "a, b, c", "a, b, and c". */
     private List<Expr> parseItems() {
         List<Expr> items = new ArrayList<>();
         items.add(parseExpression());
@@ -1575,7 +1722,7 @@ public class Parser {
         return items;
     }
 
-    // What custom syntax from libraries sees of the parser.
+    /** What custom syntax from libraries sees of the parser. */
     private final class Api implements ParserApi {
         @Override public Token peek() { return Parser.this.peek(); }
 
@@ -1625,7 +1772,7 @@ public class Parser {
 
     private record LibMatch(Syntax.Binding binding, String name, int count) {}
 
-    // The longest run of plain words, starting here, that a cited library provides.
+    /** The longest run of plain words, starting here, that a cited library provides. */
     private LibMatch matchLibraryWord() {
         LibMatch best = null;
         StringBuilder candidate = new StringBuilder();
@@ -1643,8 +1790,10 @@ public class Parser {
         return best;
     }
 
-    // A library constant, or a library function. A function is called as its bare name (no inputs),
-    // "name value" (one input), or "name using a, b, and c" (any number of inputs).
+    /**
+     * A library constant, or a library function. A function is called as its bare name (no inputs),
+     * "name value" (one input), or "name using a, b, and c" (any number of inputs).
+     */
     private Expr parseLibraryUse(LibMatch match) {
         List<String> clash = syntax.ambiguousQualifiers(match.name());
 
@@ -1660,7 +1809,7 @@ public class Parser {
         return useBinding(match);
     }
 
-    // Is the next thing "library's ..." for a library this file cited (by name or alias)?
+    /** Is the next thing "library's ..." for a library this file cited (by name or alias)? */
     private boolean atQualifier() {
         Token word = peek();
         return word.type == TokenType.IDENTIFIER
@@ -1668,7 +1817,7 @@ public class Parser {
             && syntax.isQualifier(word.value);
     }
 
-    // "math's sin 1", "players's player", "shapes's pi times two": a name from one particular library.
+    /** "math's sin 1", "players's player", "shapes's pi times two": a name from one particular library. */
     private Expr parseQualified() {
         Token qualifier = advance();
         advance();   // 's
@@ -1747,7 +1896,7 @@ public class Parser {
 
     private record NameMatch(String key, int count) {}
 
-    // The longest run of words, starting here, that is a name introduced earlier.
+    /** The longest run of words, starting here, that is a name introduced earlier. */
     private NameMatch matchKnownName() {
         NameMatch best = null;
         StringBuilder candidate = new StringBuilder();
@@ -1826,7 +1975,7 @@ public class Parser {
         throw new EppError(errorType, peek(), sourceLines, message, suggestion);
     }
 
-    // 'equals' for giving something a value. 'is' means the same here.
+    /** 'equals' for giving something a value. 'is' means the same here. */
     private void expectEquals(String message, String suggestion) {
         if (check(TokenType.EQUALS) || check(TokenType.IS)) {
             advance();
@@ -1837,11 +1986,21 @@ public class Parser {
     }
 
     private void expectStatementPeriod() {
-        if (lastExpressionGroupEnd == pos - 1) {
-            return;
-        }
-
         expectPeriod();
+    }
+
+    /** Tokens that can continue a sentence but never start one. */
+    private static boolean continuesSentence(TokenType type) {
+        return switch (type) {
+            case IS, EQUALS, GREATER, LESS, THAN, AND, OR, COMMA, THEN, ELSE, BY,
+                 PLUS, MINUS, TIMES, OVER, POWER, ROOT, MODULO -> true;
+            default -> false;
+        };
+    }
+
+    /** 'stop' closes a block by itself. A period after it is still allowed. */
+    private void acceptOptionalPeriod() {
+        if (check(TokenType.PERIOD)) advance();
     }
 
     private void expectPeriod() {

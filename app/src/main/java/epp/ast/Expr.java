@@ -13,7 +13,7 @@ public sealed interface Expr {
     // The token to point at when reporting an error about this expression. 
     Token at();
 
-    enum CompareOp { EQ, GT, LT }
+    enum CompareOp { EQ, GT, LT, GE, LE }
 
     record Literal(Token at, EppValue value) implements Expr {}
 
@@ -35,6 +35,12 @@ public sealed interface Expr {
 
     // rows by cols grid; either items (row-major) or fill, or neither (all zeros). 
     record GridLiteral(Token at, Expr rows, Expr cols, List<Expr> items, Expr fill) implements Expr {}
+
+    // 2 by 3 by 3 array [of ...]: an array with any number of dimensions.
+    record ArrayLiteral(Token at, List<Expr> dims, List<Expr> items, Expr fill) implements Expr {}
+
+    // thing get at using 1, 0, 1: reads a position given by any number of indexes.
+    record GetAt(Token at, Expr container, List<Expr> indices) implements Expr {}
 
     // item 2 of my list 
     record ItemOf(Token at, Expr index, Expr target) implements Expr {}

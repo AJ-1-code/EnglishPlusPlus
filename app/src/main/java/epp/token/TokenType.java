@@ -7,6 +7,8 @@ public enum TokenType {
     // Punctuation
     PERIOD, COMMA, POSSESSIVE, LPAREN, RPAREN, EOF,
 
+    SYMBOL,   // a symbol a dialect uses (like { or ==); rewritten to a standard token before parsing
+
     // Libraries
     CITE, SHARE,
     EXT,    // a keyword added by a cited library

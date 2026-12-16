@@ -15,10 +15,10 @@ import epp.value.EppValue;
  */
 public final class Syntax {
 
-    // A name a library provides: exactly one of function / constant / operand is set.
+    /** A name a library provides: exactly one of function / constant / operand is set. */
     public record Binding(String library, FunctionRef function, EppValue constant, OperandParser operand) {}
 
-    // A custom sentence form registered by a library.
+    /** A custom sentence form registered by a library. */
     public record Hook<P>(String library, P parser) {}
 
     private final Map<String, Binding> bindings = new HashMap<>();
@@ -39,7 +39,7 @@ public final class Syntax {
     // Names two cited libraries both provide: fine until used without saying which.
     private final Map<String, List<String>> ambiguous = new HashMap<>();
 
-    // @param hinter given a word, lists the libraries that provide it (used only for error hints).
+    /** @param hinter given a word, lists the libraries that provide it (used only for error hints). */
     public Syntax(Function<String, List<String>> hinter) {
         this.hinter = hinter;
     }
@@ -52,8 +52,10 @@ public final class Syntax {
         return libraries.contains(libraryId);
     }
 
-    // Make a library's names visible, unqualified and as "id's name". With an alias, "alias's name" works too.
-    // Two libraries may provide the same name; using it unqualified is then an error that asks which one.
+    /**
+     * Make a library's names visible, unqualified and as "id's name". With an alias, "alias's name" works too.
+     * Two libraries may provide the same name; using it unqualified is then an error that asks which one.
+     */
     public void add(Library lib, String alias) {
         addQualifiers(lib.id(), alias);
         if (!libraries.add(lib.id())) return;
@@ -85,7 +87,7 @@ public final class Syntax {
         }
     }
 
-    // Make what an EPP library shares visible: its functions, essays and constants.
+    /** Make what an EPP library shares visible: its functions, essays and constants. */
     public void add(epp.runtime.Module module, String alias) {
         addQualifiers(module.name(), alias);
         if (!libraries.add(module.name())) return;
@@ -110,12 +112,12 @@ public final class Syntax {
             + "', so I can't tell which you mean.");
     }
 
-    // Names of essays that cited EPP libraries share.
+    /** Names of essays that cited EPP libraries share. */
     public Set<String> importedClasses() {
         return importedClasses.keySet();
     }
 
-    // Names of 'the' constants that cited EPP libraries share.
+    /** Names of 'the' constants that cited EPP libraries share. */
     public Set<String> importedConstants() {
         return importedConstants.keySet();
     }
@@ -125,7 +127,7 @@ public final class Syntax {
             + "' and '" + second + "', so I can't tell which you mean.");
     }
 
-    // An extra name for a library that is already cited ("cite math. cite math as m.").
+    /** An extra name for a library that is already cited ("cite math. cite math as m."). */
     public void addAlias(String libraryId, String alias) {
         if (alias == null) return;
         addQualifier(alias, libraryId);
@@ -167,7 +169,7 @@ public final class Syntax {
         }
     }
 
-    // If two cited libraries provide this name: how to write each one's version ("math's sin").
+    /** If two cited libraries provide this name: how to write each one's version ("math's sin"). */
     public List<String> ambiguousQualifiers(String name) {
         List<String> libraries = ambiguous.get(name);
         if (libraries == null) return null;
@@ -177,26 +179,26 @@ public final class Syntax {
         return result;
     }
 
-    // Is this word the name (or alias) of a cited library?
+    /** Is this word the name (or alias) of a cited library? */
     public boolean isQualifier(String word) {
         return qualifiers.containsKey(word);
     }
 
-    // A function, constant or operand of the library this word names, or null.
+    /** A function, constant or operand of the library this word names, or null. */
     public Binding member(String qualifier, String name) {
         String id = qualifiers.get(qualifier);
         Map<String, Binding> all = id == null ? null : members.get(id);
         return all == null ? null : all.get(name);
     }
 
-    // Is this a constant shared by the EPP library this word names?
+    /** Is this a constant shared by the EPP library this word names? */
     public boolean isSharedConstant(String qualifier, String name) {
         String id = qualifiers.get(qualifier);
         Set<String> constants = id == null ? null : moduleConstants.get(id);
         return constants != null && constants.contains(name);
     }
 
-    // Names the library this word refers to provides, for error hints.
+    /** Names the library this word refers to provides, for error hints. */
     public List<String> membersOf(String qualifier) {
         String id = qualifiers.get(qualifier);
         List<String> names = new java.util.ArrayList<>();
@@ -206,7 +208,7 @@ public final class Syntax {
         return names;
     }
 
-    // Words libraries ask to reserve. The lexer turns them into keyword tokens.
+    /** Words libraries ask to reserve. The lexer turns them into keyword tokens. */
     public Set<String> keywords() {
         return keywords;
     }
@@ -223,7 +225,7 @@ public final class Syntax {
         return bindings.get(name);
     }
 
-    // Libraries (cited or not) that provide this word.
+    /** Libraries (cited or not) that provide this word. */
     public List<String> librariesProviding(String word) {
         return hinter.apply(word);
     }

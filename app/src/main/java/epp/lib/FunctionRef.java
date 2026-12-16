@@ -24,7 +24,7 @@ public final class FunctionRef {
         this.body = body;
     }
 
-    // A function written in EPP. Its definition and module are filled in as the file is parsed.
+    /** A function written in EPP. Its definition and module are filled in as the file is parsed. */
     public static FunctionRef forEpp(String name, int arity) {
         return new FunctionRef(name, arity, null);
     }

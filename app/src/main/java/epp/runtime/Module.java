@@ -52,14 +52,14 @@ public final class Module {
         }
     }
 
-    //The name used in "cite <name>." (for the main program, its file name).
+    /** The name used in "cite <name>." (for the main program, its file name). */
     public String name() { return name; }
 
     public Path path() { return path; }
 
     public boolean isMain() { return main; }
 
-    // The file name to show in errors, or null for the main program (whose errors show no file).
+    /** The file name to show in errors, or null for the main program (whose errors show no file). */
     public String displayName() {
         return main || path == null ? null : path.getFileName().toString();
     }

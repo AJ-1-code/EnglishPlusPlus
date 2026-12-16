@@ -25,7 +25,7 @@ public class Token {
         this(type, value, line, col, false, false);
     }
 
-    // How many source characters to underline for this token.
+    /** How many source characters to underline for this token. */
     public int length() {
         return span > 0 ? span : Math.max(1, value.length());
     }

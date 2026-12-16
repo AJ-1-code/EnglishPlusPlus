@@ -85,7 +85,7 @@ public final class Call {
         throw wrongType(value, "a " + type.getSimpleName().toLowerCase(java.util.Locale.ROOT));
     }
 
-    // Build an error that points at the call in the user's source.
+    /** Build an error that points at the call in the user's source. */
     public EppError error(String type, String message, String suggestion) {
         return new EppError(type, at, sourceLines, message, suggestion);
     }

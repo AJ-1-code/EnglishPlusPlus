@@ -19,7 +19,7 @@ public final class Dialects {
 
     private Dialects() {}
 
-    private static final List<String> BUILT_IN = List.of("pirate");
+    private static final List<String> BUILT_IN = List.of("code", "pirate");
 
     /** @return the dialect's rules, or null if there is no dialect with that name. */
     public static Vocabulary find(String name, Path directory) throws IOException {

@@ -1,0 +1,33 @@
+- Arrays can have any number of dimensions.
+an arr equals 2 by 3 by 3 array.
+print arr.
+
+- Read and change a cell with 'get at' and 'set at', giving one position per dimension.
+arr set at using 1, 0, 1 to 9.
+a num equals arr get at using 1, 0, 1.
+print num.
+
+- Fewer positions give the part of the array that starts there.
+print arr get at using 1.
+
+- Fill forms, like grids.
+a counted equals 2 by 2 by 2 array of 1, 2, 3, 4, 5, 6, 7, 8.
+a zeros equals 2 by 2 array of 0s.
+
+- Properties and methods.
+print counted's shape.
+print counted's size.
+print counted sum.
+print counted flatten.
+print counted reshape using 4, 2.
+print counted slice using 0.
+
+- Math applies to every cell.
+print counted times 10.
+print counted plus counted.
+
+- Arrays are copied when assigned, like lists and grids.
+a copy equals counted.
+copy set at using 0, 0, 0 to 100.
+print counted get at using 0, 0, 0.
+print copy get at using 0, 0, 0.

@@ -50,6 +50,13 @@ public class Lexer {
     private final java.util.Set<String> extraKeywords;
     private final Vocabulary vocabulary;
 
+    // Symbols the active dialect uses (longest first), and where comments start.
+    private final java.util.List<String> symbolList;
+    private final java.util.List<String> commentMarkers;
+
+    // Lines up to this one (the "set dialect" sentence and anything above it) are read with the standard rules.
+    private int preludeLine = 0;
+
     public Lexer(String code) {
         this(code, java.util.Set.of(), Vocabulary.core());
     }
@@ -61,12 +68,20 @@ public class Lexer {
     public Lexer(String code, java.util.Set<String> extraKeywords, Vocabulary vocabulary) {
         this.extraKeywords = extraKeywords;
         this.vocabulary = vocabulary;
+        this.symbolList = new ArrayList<>(vocabulary.symbols());
+        this.symbolList.sort((a, b) -> b.length() - a.length());
+        this.commentMarkers = vocabulary.commentMarkers();
         this.chars = code.toCharArray();
         this.sourceLines = code.split("\r?\n", -1);
     }
 
     public String[] getSourceLines() {
         return sourceLines;
+    }
+
+    /** Read this many lines with the standard rules, whatever the dialect (the "set dialect to ..." sentence). */
+    public void setPreludeLines(int lines) {
+        this.preludeLine = lines;
     }
 
     public static boolean isReservedWord(String word) {
@@ -81,7 +96,68 @@ public class Lexer {
         return true;
     }
 
+    /** Does a comment start at this position? */
+    private boolean commentStartsAt(int index, int line) {
+        if (commentMarkers.isEmpty() || line <= preludeLine) {
+            return chars[index] == '-' && startsLine(index)
+                && !(index + 1 < chars.length && Character.isDigit(chars[index + 1]));
+        }
+
+        for (String marker : commentMarkers) {
+            if (startsWith(index, marker)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * The dialect symbol that starts at this position, or null. A '-' right before a digit is a negative
+     * number, unless it follows a value (as in "x-5", which is a subtraction).
+     */
+    private String symbolAt(int index, int line, boolean afterValue) {
+        if (symbolList.isEmpty() || line <= preludeLine) return null;
+
+        for (String symbol : symbolList) {
+            if (!startsWith(index, symbol)) continue;
+
+            if (symbol.equals("-") && !afterValue
+                    && index + 1 < chars.length && Character.isDigit(chars[index + 1])) {
+                return null;
+            }
+            return symbol;
+        }
+
+        return null;
+    }
+
+    private boolean startsWith(int index, String text) {
+        if (index + text.length() > chars.length) return false;
+        for (int k = 0; k < text.length(); k++) {
+            if (chars[index + k] != text.charAt(k)) return false;
+        }
+        return true;
+    }
+
+    /** Can an operator follow this token (so a '-' after it means subtraction)? */
+    private static boolean endsValue(Token token) {
+        return switch (token.type) {
+            case NUMBER, PLURAL_NUMBER, STRING, RPAREN, BOOLEAN, IDENTIFIER, NOTHING, IT, EXT -> true;
+            default -> false;
+        };
+    }
+
+    /**
+     * Reads only up to the end of the first sentence. That is all that is needed to see whether a file starts
+     * with "set dialect to ...", and it means a dialect's own symbols are never read with the wrong rules.
+     */
+    public Token[] tokenizeFirstSentence() {
+        return lex(true);
+    }
+
     public Token[] tokenize() {
+        return lex(false);
+    }
+
+    private Token[] lex(boolean firstSentenceOnly) {
         ArrayList<Token> tokens = new ArrayList<>();
 
         int line = 1;
@@ -91,6 +167,7 @@ public class Lexer {
         for (int i = 0; i < chars.length;) {
             int startCol = col;
             char c = chars[i];
+            String symbol = symbolAt(i, line, !tokens.isEmpty() && endsValue(tokens.get(tokens.size() - 1)));
 
             if (Character.isWhitespace(c)) {
                 if (c == '\n') {
@@ -102,9 +179,9 @@ public class Lexer {
                 }
                 i++;
 
-            } else if (c == '-' && startsLine(i)
-                    && !(i + 1 < chars.length && Character.isDigit(chars[i + 1]))) {
-                // A line that begins with '-' is a comment (a '-' before a digit is a negative number).
+            } else if (commentStartsAt(i, line)) {
+                // A comment runs to the end of the line. Standard EPP: a line that begins with '-'
+                // (a '-' before a digit is a negative number). A dialect may choose its own marker.
                 while (i < chars.length && chars[i] != '\n') {
                     i++;
                     col++;
@@ -165,11 +242,20 @@ public class Lexer {
                 tokens.add(new Token(TokenType.STRING, text.toString(),
                     startLine, startCol, false, startNewline));
 
+            } else if (symbol != null) {
+                // A symbol the dialect uses: always a token of its own, so spaces around it are optional.
+                tokens.add(new Token(TokenType.SYMBOL, symbol, line, startCol, false, newline));
+                newline = false;
+                i += symbol.length();
+                col += symbol.length();
+
             } else if (c == '.') {
                 tokens.add(new Token(TokenType.PERIOD, ".", line, startCol, false, newline));
                 newline = false;
                 i++;
                 col++;
+
+                if (firstSentenceOnly) i = chars.length;
 
             } else if (c == ',') {
                 tokens.add(new Token(TokenType.COMMA, ",", line, startCol, false, newline));
@@ -200,7 +286,8 @@ public class Lexer {
                         && chars[i] != '"'
                         && chars[i] != '('
                         && chars[i] != ')'
-                        && chars[i] != ',') {
+                        && chars[i] != ','
+                        && !(i > start && symbolAt(i, line, true) != null)) {
                     i++;
                     col++;
                 }
@@ -228,7 +315,7 @@ public class Lexer {
         return tokens.toArray(new Token[0]);
     }
 
-    // ----- other ways to say things -----
+    // other ways to say things
 
     /**
      * Rewrites words and phrases to standard EPP words ("set to" becomes "equals", "added" becomes "add").
@@ -244,7 +331,7 @@ public class Lexer {
 
         while (i < tokens.size()) {
             Token token = tokens.get(i);
-            Vocabulary.Rule rule = token.isWord ? ruleAt(tokens, i, namedWords) : null;
+            Vocabulary.Rule rule = token.isWord || token.type == TokenType.SYMBOL ? ruleAt(tokens, i, namedWords) : null;
 
             if (rule == null) {
                 result.add(token);
@@ -258,7 +345,7 @@ public class Lexer {
 
             boolean first = true;
             for (String word : rule.to()) {
-                Token made = classifyWord(word, token.line, token.col, first && token.newlineBefore);
+                Token made = standardToken(word, token.line, token.col, first && token.newlineBefore);
                 made.setSpan(span);
                 result.add(made);
                 first = false;
@@ -270,7 +357,7 @@ public class Lexer {
         return result;
     }
 
-    // The rule matching the words starting at {@code index}, or null.
+    /** The rule matching the words starting at {@code index}, or null. */
     private Vocabulary.Rule ruleAt(java.util.List<Token> tokens, int index, java.util.Set<String> namedWords) {
         Token first = tokens.get(index);
 
@@ -281,7 +368,9 @@ public class Lexer {
             boolean matches = true;
             for (int k = 0; k < count && matches; k++) {
                 Token next = tokens.get(index + k);
-                matches = next.isWord && next.value.equals(rule.from().get(k)) && next.line == first.line;
+                String element = rule.from().get(k);
+                matches = next.value.equals(element) && next.line == first.line
+                    && (Vocabulary.isSymbol(element) ? next.type == TokenType.SYMBOL : next.isWord);
             }
             if (!matches) continue;
 
@@ -298,7 +387,7 @@ public class Lexer {
         return null;
     }
 
-    // The standard word a token stands for, ignoring phrases: used to spot where a name ends.
+    /** The standard word a token stands for, ignoring phrases: used to spot where a name ends. */
     private String standardWord(Token token) {
         if (!token.isWord) return null;
 
@@ -309,7 +398,7 @@ public class Lexer {
         return token.value;
     }
 
-    // Does a phrase starting here just mean "equals" or "is"? Then a name has ended.
+    /** Does a phrase starting here just mean "equals" or "is"? Then a name has ended. */
     private boolean endsName(java.util.List<Token> tokens, int index) {
         String word = standardWord(tokens.get(index));
         if ("equals".equals(word) || "is".equals(word)) return true;
@@ -318,7 +407,7 @@ public class Lexer {
         return rule != null && rule.to().size() == 1 && (rule.to().get(0).equals("equals") || rule.to().get(0).equals("is"));
     }
 
-    // Words that appear inside names the program introduces: after "a/an/the", "to", "use" and "for".
+    /** Words that appear inside names the program introduces: after "a/an/the", "to", "use" and "for". */
     private java.util.Set<String> wordsUsedInNames(java.util.List<Token> tokens) {
         java.util.Set<String> names = new java.util.HashSet<>();
 
@@ -335,7 +424,20 @@ public class Lexer {
                 default -> { continue; }
             }
 
-            for (int j = i + 1, taken = 0; j < tokens.size() && taken < 12; j++, taken++) {
+            // "an essay about dog equals ...": what follows the article is an essay definition, not a plain name,
+            // so only the essay's own name counts. (A dialect may write "essay about" as one word, like "class".)
+            int first = i + 1;
+            if (first < tokens.size() && (word.equals("a") || word.equals("an") || word.equals("the"))) {
+                Vocabulary.Rule rule = ruleAt(tokens, first, java.util.Set.of());
+
+                if (rule != null && rule.to().size() >= 2 && rule.to().get(0).equals("essay")) {
+                    first += rule.from().size();
+                } else if ("essay".equals(standardWord(tokens.get(first))) && first + 1 < tokens.size()) {
+                    first += 2;   // essay about
+                }
+            }
+
+            for (int j = first, taken = 0; j < tokens.size() && taken < 12; j++, taken++) {
                 Token next = tokens.get(j);
                 if (!next.isWord) {
                     // Parameters and loop names can be separated by commas and 'and'.
@@ -354,7 +456,17 @@ public class Lexer {
         return names;
     }
 
-    // Classifies a word as a token, considering extra keywords and standard keywords.
+    /** The standard token for one element of a rule's right side: a word, or one of the standard symbols. */
+    private Token standardToken(String element, int line, int col, boolean newline) {
+        return switch (element) {
+            case "." -> new Token(TokenType.PERIOD, ".", line, col, false, newline);
+            case "," -> new Token(TokenType.COMMA, ",", line, col, false, newline);
+            case "(" -> new Token(TokenType.LPAREN, "(", line, col, false, newline);
+            case ")" -> new Token(TokenType.RPAREN, ")", line, col, false, newline);
+            default -> classifyWord(element, line, col, newline);
+        };
+    }
+
     private Token classifyWord(String word, int line, int col, boolean newline) {
         if (extraKeywords.contains(word)) {
             return new Token(TokenType.EXT, word, line, col, true, newline);

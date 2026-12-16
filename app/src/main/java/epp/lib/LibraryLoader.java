@@ -21,28 +21,43 @@ import java.util.TreeSet;
  */
 public final class LibraryLoader {
 
+    /**
+     * The folder that holds installed libraries, modules and dialects: $EPP_HOME if set; otherwise the folder
+     * english.jar is in (C:\EnglishPlusPlus after an install); otherwise ~/.epp (when running from an IDE).
+     */
     private static Path baseDir() {
-        try {
-            return Path.of(
-                LibraryLoader.class.getProtectionDomain()
-                    .getCodeSource().getLocation().toURI()
-            ).getParent();
-        } catch (Exception e) {
-            throw new IllegalStateException("Couldn't locate the English++ installation directory.", e);
-        }
+        String home = System.getenv("EPP_HOME");
+        if (home != null && !home.isBlank()) return Path.of(home);
+
+        Path jarFolder = jarFolder();
+        if (jarFolder != null) return jarFolder;
+
+        return Path.of(System.getProperty("user.home"), ".epp");
     }
 
-    // Where "research" installs Java libraries: ~/.epp/libs, or $EPP_HOME/libs when that is set. 
+    private static Path jarFolder() {
+        try {
+            Path source = Path.of(LibraryLoader.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            if (Files.isRegularFile(source) && source.getFileName().toString().toLowerCase().endsWith(".jar")) {
+                return source.toAbsolutePath().getParent();
+            }
+        } catch (Exception ignored) {
+            // Not running from a jar: fall back to the user's folder.
+        }
+        return null;
+    }
+
+    /** Where "research" installs Java libraries: ~/.epp/libs, or $EPP_HOME/libs when that is set. */
     public static Path libsDir() {
         return baseDir().resolve("libs");
     }
 
-    // Where "research" installs dialects (.dialect files): ~/.epp/dialects, or $EPP_HOME/dialects.
+    /** Where "research" installs dialects (.dialect files): ~/.epp/dialects, or $EPP_HOME/dialects. */
     public static Path dialectsDir() {
         return baseDir().resolve("dialects");
     }
 
-    // Where "research" installs EPP libraries (.epp files): ~/.epp/modules, or $EPP_HOME/modules.
+    /** Where "research" installs EPP libraries (.epp files): ~/.epp/modules, or $EPP_HOME/modules. */
     public static Path modulesDir() {
         return baseDir().resolve("modules");
     }
@@ -51,13 +66,13 @@ public final class LibraryLoader {
     private final Map<String, String> problems = new LinkedHashMap<>();
     private boolean discovered = false;
 
-    // The described library for this id, or null if there is no such library.
+    /** The described library for this id, or null if there is no such library. */
     public Library find(String id) {
         discover();
         return described.get(id);
     }
 
-    // Why a library jar could not be used, keyed by jar name. Empty when everything loaded.
+    /** Why a library jar could not be used, keyed by jar name. Empty when everything loaded. */
     public Map<String, String> problems() {
         discover();
         return problems;
@@ -68,7 +83,7 @@ public final class LibraryLoader {
         return new ArrayList<>(new TreeSet<>(described.keySet()));
     }
 
-    // Ids of libraries that provide this word as a function or constant.
+    /** Ids of libraries that provide this word as a function or constant. */
     public List<String> providersOf(String word) {
         discover();
         List<String> result = new ArrayList<>();
@@ -137,7 +152,7 @@ public final class LibraryLoader {
         described.putIfAbsent(description.id(), description);
     }
 
-    // Runs a library's register method and checks the result. Used on load and by "research".
+    /** Runs a library's register method and checks the result. Used on load and by "research". */
     public static Library describeChecked(EppLibrary lib) {
         String id = lib.id();
 
@@ -153,7 +168,7 @@ public final class LibraryLoader {
         return description;
     }
 
-    // Ids of the libraries that ship inside EPP itself.
+    /** Ids of the libraries that ship inside EPP itself. */
     public static java.util.Set<String> builtinIds() {
         java.util.Set<String> ids = new TreeSet<>();
         for (EppLibrary lib : ServiceLoader.load(EppLibrary.class, LibraryLoader.class.getClassLoader())) {

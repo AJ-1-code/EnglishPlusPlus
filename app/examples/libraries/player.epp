@@ -9,10 +9,10 @@ to create player do
     new player's y equals 20.
     new player's name equals "rookie".
     give back new player.
-stop.
+stop
 
 to describe player use someone do
     give back someone's name plus " is at " plus someone's x plus ", " plus someone's y.
-stop.
+stop
 
 share create player and describe player.

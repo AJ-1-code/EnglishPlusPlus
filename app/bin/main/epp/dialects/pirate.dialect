@@ -1,0 +1,33 @@
+# Pirate dialect:  set dialect to pirate.
+# The normal EPP words still work too.
+
+a = aye
+an = aye
+the = thar
+equals = be, be set to
+print = bellow, shout
+write = scrawl
+read = hearken
+wait = belay
+wipe = swab
+if = should
+then = tharfore
+while = whilst
+for = fer
+stop = avast
+leave = abandon
+skip = bypass
+list = haul
+add = stow
+remove = scuttle
+insert = slip
+clear = empty
+item = booty
+length = girth
+contains = holds
+nothing = naught
+give back = hand over
+cite = borrow
+share = lend
+check = ponder
+when = whence

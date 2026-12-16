@@ -25,9 +25,11 @@ public final class CiteScanner {
     // One cited library, and the alias it was given ("cite players as player."), or null.
     public record Cite(Token name, Token alias) {}
 
-    // @param cites   every library cited, in order
-    // @param end     index of the first token after the opening sentences
-    // @param dialect the dialect named by "set dialect to ...", or null
+    /**
+     * @param cites   every library cited, in order
+     * @param end     index of the first token after the opening sentences
+     * @param dialect the dialect named by "set dialect to ...", or null
+     */
     public record Result(List<Cite> cites, int end, Token dialect) {}
 
     // The dialect named by a leading "set dialect to <name>." sentence, or null if there is none.

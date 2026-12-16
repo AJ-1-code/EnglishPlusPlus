@@ -8,7 +8,6 @@ public class EppError extends RuntimeException {
     private final int col;
     private final int length;
     private final String sourceLine;
-    // A suggestion for how to fix the error.
     private final String suggestion;
     private String sourceName;
     private final java.util.List<String> context = new java.util.ArrayList<>();

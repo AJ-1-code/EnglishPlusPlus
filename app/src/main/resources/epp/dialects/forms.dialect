@@ -2,11 +2,12 @@
 # These are always on. A word that your program uses in a name (like "a closed door equals ...")
 # keeps its ordinary meaning everywhere in that file.
 
-# "equals": for making a value, and for comparing 
+# --- "equals": for making a value, and for comparing ---
 equals = equal, equal to, becomes, will be, will equal, set to, is set to, are set to
 is = are, was, were
+is not = isnt
 
-# sentences, in other tenses 
+# --- sentences, in other tenses ---
 print = prints, printed
 write = writes, wrote
 debug = debugs

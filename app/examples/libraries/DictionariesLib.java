@@ -48,7 +48,7 @@ public class DictionariesLib extends EppLibrary {
 
         @Override public Boolean contains(EppValue key, Call call) { return map.containsKey(key); }
 
-        // "dict get 3" and "item 3 of dict": look a key up. 
+        // "dict get 3" and "item 3 of dict": look a key up.
         @Override
         public EppValue item(Call call) {
             EppValue found = map.get(call.arg(0));
@@ -59,7 +59,7 @@ public class DictionariesLib extends EppLibrary {
             return found;
         }
 
-        // "for each in dict" walks the keys. 
+        // "for each in dict" walks the keys.
         @Override public List<EppValue> items(Call call) { return new ArrayList<>(map.keySet()); }
     }
 

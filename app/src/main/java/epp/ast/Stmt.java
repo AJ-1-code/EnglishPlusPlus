@@ -37,6 +37,9 @@ public sealed interface Stmt {
 
     record If(Token at, List<Branch> branches, Stmt otherwise) implements Stmt {}
 
+    // thing set at using 1, 0, 1 to value.
+    record IndexSet(Token at, Expr target, List<Expr> indices, Expr value) implements Stmt {}
+
     // cite <library>. for an EPP library: load it (once), then bring in what it shares.
     record Cite(Token at, epp.runtime.Module module) implements Stmt {}
 

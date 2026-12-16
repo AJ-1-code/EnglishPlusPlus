@@ -1,5 +1,5 @@
 - Needs the dictionaries library installed first:
--     english research examples/libraries/DictionariesLib.java
+-   english research examples/libraries/DictionariesLib.java
 cite dictionaries.
 
 a dict equals dictionary.
@@ -19,4 +19,4 @@ print dict2 keys.
 
 for key in dict2 do
     print key.
-stop.
+stop

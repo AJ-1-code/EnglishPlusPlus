@@ -2,27 +2,27 @@ an x equals 1.
 if true do
     an x equals 2.
     print "inner " plus x.
-stop.
+stop
 print "outer " plus x.
 an essay about counter equals header do
     a total equals 0.
-stop. body do
+stop body do
     to sum up use numbers do
         for n in numbers do
             total equals total plus n.
             if total is greater than 5 then give back "big " plus total.
-        stop.
+        stop
         give back "small " plus total.
-    stop.
+    stop
     to me do
         give back it's total.
-    stop.
+    stop
     to reset do
         it's total equals 0.
-    stop.
-stop. closing do
+    stop
+stop closing do
     print "counter closed".
-stop.
+stop
 a my counter equals essay about counter using nothing.
 print my counter sum up using list of 1, 2, and 1.
 my counter reset.
@@ -35,8 +35,8 @@ while row is less than 3 do
         if col equals 2 then skip.
         if row equals 2 then leave.
         print row plus ":" plus col.
-    stop.
-stop.
+    stop
+stop
 a word equals "hello".
 if word contains "ell" and length of word is 5 then print "string ok".
 print item 1 of word.

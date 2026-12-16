@@ -5,7 +5,7 @@ import static epp.value.EppValue.number;
 import epp.lib.EppLibrary;
 import epp.lib.Library;
 
-/** The standard math library: cite math. */
+// The standard math library: cite math.
 public class MathLib extends EppLibrary {
 
     @Override

@@ -17,6 +17,7 @@ import epp.lib.EppNative;
 import epp.runtime.Environment;
 import epp.runtime.EppClass;
 import epp.runtime.EppObject;
+import epp.runtime.NdArray;
 import epp.runtime.Module;
 import epp.runtime.Signals;
 import epp.token.Token;
@@ -49,7 +50,7 @@ public class Interpreter {
         this.env = main.globals();
     }
 
-    // Make this module the one whose code is running. Returns the one that was, to switch back to.
+    /** Make this module the one whose code is running. Returns the one that was, to switch back to. */
     private Module switchTo(Module module) {
         Module previous = current;
         current = module;
@@ -88,6 +89,8 @@ public class Interpreter {
         return new EppError(type, at, sourceLines, message, suggestion).inFile(current.displayName());
     }
 
+    // EPP libraries
+
     private void execCite(Stmt.Cite cite) {
         Module module = cite.module();
         loadModule(module, cite.at());
@@ -113,7 +116,7 @@ public class Interpreter {
         }
     }
 
-    // Runs a library's top-level code, once. Its own cites run first, so dependencies load first.
+    /** Runs a library's top-level code, once. Its own cites run first, so dependencies load first. */
     private void loadModule(Module module, Token at) {
         switch (module.state()) {
             case READY -> { return; }
@@ -151,7 +154,7 @@ public class Interpreter {
         }
     }
 
-    // Calls a function written in EPP, in the world of the library that defines it.
+    /** Calls a function written in EPP, in the world of the library that defines it. */
     private EppValue callFunction(Expr.Call call, List<EppValue> args) {
         epp.lib.FunctionRef function = call.function();
         Stmt.MethodDef definition = function.definition();
@@ -222,6 +225,7 @@ public class Interpreter {
             case Stmt.If i -> execIf(i);
             case Stmt.Check c -> execCheck(c);
             case Stmt.Cite c -> execCite(c);
+            case Stmt.IndexSet s -> execIndexSet(s);
             case Stmt.FunctionDef f -> { }
             case Stmt.Share s -> { }
             case Stmt.Ext x -> execExt(x);
@@ -540,7 +544,7 @@ public class Interpreter {
         }
     }
 
-    // Runs one iteration in its own scope. Returns true when the loop should stop.
+    /** Runs one iteration in its own scope. Returns true when the loop should stop. */
     private boolean runLoopBody(Stmt body, String variable, EppValue value) {
         Environment saved = env;
         env = new Environment(saved);
@@ -791,6 +795,8 @@ public class Interpreter {
             case Expr.Conditional c -> evalCondition(c.condition())
                 ? eval(c.whenTrue()) : eval(c.whenFalse());
             case Expr.Call c -> evalCall(c);
+            case Expr.ArrayLiteral a -> evalArray(a);
+            case Expr.GetAt g -> evalGetAt(g);
             case Expr.Ext e -> evalExt(e);
         };
     }
@@ -849,8 +855,9 @@ public class Interpreter {
         return result;
     }
 
+    // custom syntax from libraries
 
-    // What a library's custom sentence can do while it runs.
+    /** What a library's custom sentence can do while it runs. */
     private final class ExtContext implements epp.lib.Context {
         private final Token at;
         private final String name;
@@ -883,6 +890,12 @@ public class Interpreter {
         }
     }
 
+    /** "A player", "An array": the capitalized article and the noun, for the start of a message. */
+    private static String withArticle(String noun) {
+        boolean vowel = !noun.isEmpty() && "aeiou".indexOf(Character.toLowerCase(noun.charAt(0))) >= 0;
+        return (vowel ? "An " : "A ") + noun;
+    }
+
     private EppValue evalExt(Expr.Ext e) {
         EppValue result = nativeAction(e.at(), () -> e.node().eval(new ExtContext(e.at(), e.name())));
 
@@ -902,7 +915,9 @@ public class Interpreter {
         });
     }
 
-    // Runs library code, turning stray Java exceptions into errors a 'try' can catch.
+    // custom (library-defined) values
+
+    /** Runs library code, turning stray Java exceptions into errors a 'try' can catch. */
     private <R> R nativeAction(Token at, java.util.function.Supplier<R> action) {
         try {
             return action.get();
@@ -923,7 +938,7 @@ public class Interpreter {
 
         if (!found) {
             throw error("ReferenceError", f.at(),
-                "A " + custom.typeName() + " has no property called '" + f.field() + "'.",
+                withArticle(custom.typeName()) + " has no property called '" + f.field() + "'.",
                 "Check the spelling of the property name.");
         }
     }
@@ -934,7 +949,7 @@ public class Interpreter {
 
         if (result == null) {
             throw error("ReferenceError", m.at(),
-                "A " + custom.typeName() + " has no method called '" + m.method() + "'.",
+                withArticle(custom.typeName()) + " has no method called '" + m.method() + "'.",
                 "Check the spelling of the method name.");
         }
 
@@ -966,7 +981,7 @@ public class Interpreter {
 
             if (value == null) {
                 throw error("ReferenceError", f.at(),
-                    "A " + custom.typeName() + " has no property called '" + f.name() + "'.",
+                    withArticle(custom.typeName()) + " has no property called '" + f.name() + "'.",
                     "Check the spelling of the property name.");
             }
 
@@ -1007,6 +1022,144 @@ public class Interpreter {
         }
 
         return EppValue.grid(grid);
+    }
+
+    // arrays with any number of dimensions
+
+    private EppValue evalArray(Expr.ArrayLiteral a) {
+        int[] shape = new int[a.dims().size()];
+        long total = 1;
+
+        for (int d = 0; d < shape.length; d++) {
+            double n = requireNumber(eval(a.dims().get(d)), a.at(), "An array size");
+
+            if (n < 1 || n != Math.floor(n) || n > NdArray.MAX_CELLS) {
+                throw error("ValueError", a.at(),
+                    "An array size must be a whole number of at least 1.",
+                    "Write something like: 2 by 3 by 3 array.");
+            }
+
+            shape[d] = (int) n;
+            total *= shape[d];
+
+            if (total > NdArray.MAX_CELLS) {
+                throw error("ValueError", a.at(),
+                    "That array would have more than " + NdArray.MAX_CELLS + " cells, which is too many.",
+                    "Use smaller sizes.");
+            }
+        }
+
+        if (a.items() == null) {
+            EppValue fill = a.fill() == null ? EppValue.number(0) : eval(a.fill());
+            return EppValue.nativeValue(new NdArray(shape, fill));
+        }
+
+        if (a.items().size() != total) {
+            throw error("ValueError", a.at(),
+                "An array of that shape needs " + total + " values, but you gave " + a.items().size() + ".",
+                "List the values in order, or use 'of 0s' to fill every cell.");
+        }
+
+        NdArray array = new NdArray(shape, EppValue.number(0));
+        for (int k = 0; k < a.items().size(); k++) {
+            array.setFlat(k, eval(a.items().get(k)).copyForAssignment());
+        }
+
+        return EppValue.nativeValue(array);
+    }
+
+    private EppValue evalGetAt(Expr.GetAt g) {
+        EppValue container = eval(g.container());
+        List<EppValue> indices = new ArrayList<>();
+        for (Expr index : g.indices()) indices.add(eval(index));
+
+        // Custom values (like arrays) take all the positions at once.
+        if (container.isNative()) {
+            EppNative custom = container.asNative();
+            Call call = new Call("get at", g.at(), sourceLines, indices);
+            EppValue found = nativeAction(g.at(), () -> custom.item(call));
+
+            if (found == null) {
+                throw error("TypeError", g.at(),
+                    withArticle(container.typeName()) + " can't be read with 'get at'.",
+                    "Check what operations it supports.");
+            }
+
+            return found;
+        }
+
+        // Lists (and lists of lists) take one position per level; a grid takes a row and a column.
+        EppValue current = container;
+        int k = 0;
+
+        while (k < indices.size()) {
+            if (current.isGrid() && k + 1 < indices.size()) {
+                current = element(g.at(), current, indices.get(k), indices.get(k + 1));
+                k += 2;
+            } else {
+                current = element(g.at(), current, indices.get(k), null);
+                k++;
+            }
+        }
+
+        return current;
+    }
+
+    private void execIndexSet(Stmt.IndexSet s) {
+        checkMutable(s.target(), s.at());
+
+        EppValue current = eval(s.target());
+        List<EppValue> indices = new ArrayList<>();
+        for (Expr index : s.indices()) indices.add(eval(index));
+        EppValue value = eval(s.value()).copyForAssignment();
+
+        int k = 0;
+
+        while (true) {
+            int remaining = indices.size() - k;
+
+            if (current.isNative()) {
+                EppNative custom = current.asNative();
+                Call call = new Call("set at", s.at(), sourceLines, new ArrayList<>(indices.subList(k, indices.size())));
+
+                if (!nativeAction(s.at(), () -> custom.setItem(value, call))) {
+                    throw error("TypeError", s.at(),
+                        withArticle(current.typeName()) + " can't be changed with 'set at'.",
+                        "Check what operations it supports.");
+                }
+                return;
+            }
+
+            if (current.isGrid() && remaining == 2) {
+                EppGrid grid = current.asGrid();
+                grid.set(checkedIndex(indices.get(k), grid.rows, s.at(), false),
+                    checkedIndex(indices.get(k + 1), grid.cols, s.at(), false), value);
+                return;
+            }
+
+            if (current.isGrid() && remaining > 2) {
+                current = element(s.at(), current, indices.get(k), indices.get(k + 1));
+                k += 2;
+                continue;
+            }
+
+            if (current.isList()) {
+                List<EppValue> list = current.asList();
+
+                if (remaining == 1) {
+                    list.set(checkedIndex(indices.get(k), list.size(), s.at(), false), value);
+                    return;
+                }
+
+                current = element(s.at(), current, indices.get(k), null);
+                k++;
+                continue;
+            }
+
+            throw error("TypeError", s.at(),
+                "'set at' needs a list, a grid, or an array, not a " + current.typeName() + ".",
+                "Write: my array set at using 1, 0 to 5.");
+        }
     }
 
     private int dimension(EppValue value, Token at) {
@@ -1074,7 +1227,7 @@ public class Interpreter {
         }
 
         throw error("TypeError", l.at(),
-            "A " + value.typeName() + " has no length.",
+            withArticle(value.typeName()) + " has no length.",
             "Ask for the length of a list, a grid, or text.");
     }
 
@@ -1111,7 +1264,7 @@ public class Interpreter {
         }
 
         throw error("TypeError", c.at(),
-            "A " + container.typeName() + " cannot contain things.",
+            withArticle(container.typeName()) + " cannot contain things.",
             "Use 'contains' with a list, a grid, or text.");
     }
 
@@ -1130,6 +1283,10 @@ public class Interpreter {
             case EQ -> result = left.equals(right);
             case GT -> result = requireNumber(left, c.at(), "'greater than'")
                 > requireNumber(right, c.at(), "'greater than'");
+            case GE -> result = requireNumber(left, c.at(), "'greater than or equal to'")
+                >= requireNumber(right, c.at(), "'greater than or equal to'");
+            case LE -> result = requireNumber(left, c.at(), "'less than or equal to'")
+                <= requireNumber(right, c.at(), "'less than or equal to'");
             default -> result = requireNumber(left, c.at(), "'less than'")
                 < requireNumber(right, c.at(), "'less than'");
         }
@@ -1177,8 +1334,15 @@ public class Interpreter {
     private EppValue arithmetic(Token op, EppValue left, EppValue right) {
         if (left.isNative() || right.isNative()) {
             EppValue custom = left.isNative() ? left : right;
+
+            // Some custom values (like arrays) know how to do math themselves.
+            Call call = new Call(op.value, op, sourceLines, List.of(left, right));
+            EppValue done = nativeAction(op, () ->
+                custom.asNative().arithmetic(op.type.name().toLowerCase(java.util.Locale.ROOT), left, right, call));
+            if (done != null) return done;
+
             throw error("TypeError", op,
-                "A " + custom.typeName() + " cannot be used with '" + op.value + "'.",
+                withArticle(custom.typeName()) + " cannot be used with '" + op.value + "'.",
                 "Use its properties or methods instead.");
         }
 

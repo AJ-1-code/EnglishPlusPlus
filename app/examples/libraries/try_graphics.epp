@@ -1,0 +1,13 @@
+- Needs the graphics library installed first:
+-     english research examples/libraries/GraphicsLib.java
+cite graphics.
+
+a pic equals canvas using 200 and 120.
+pic's color equals "red".
+pic draw filled circle at 100 by 60 with radius 40.
+pic's color equals "blue".
+pic draw rectangle from 10 by 10 to 60 by 40.
+pic's thickness equals 3.
+pic draw line from 0 by 119 to 199 by 119.
+pic save using "picture.png".
+print "saved picture.png".

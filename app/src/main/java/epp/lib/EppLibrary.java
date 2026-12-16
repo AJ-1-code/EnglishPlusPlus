@@ -8,13 +8,13 @@ package epp.lib;
  */
 public abstract class EppLibrary {
 
-    // The name used in "cite <id>.": lowercase letters and digits, starting with a letter.
+    /** The name used in "cite <id>.": lowercase letters and digits, starting with a letter. */
     public abstract String id();
 
-    // Describe the library's functions and constants. Called once per run.
+    /** Describe the library's functions and constants. Called once per run. */
     protected abstract void register(Library lib);
 
-    // Called by the loader; library authors do not call this.
+    /** Called by the loader; library authors do not call this. */
     final void describe(Library lib) {
         register(lib);
     }

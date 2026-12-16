@@ -69,12 +69,14 @@ public final class TypeBuilder<T> {
 
     public String name() { return name; }
 
-    // "player" creates a new one.
+    // creating values
+
+    /** "player" creates a new one. */
     public TypeBuilder<T> create(Function<Call, T> factory) {
         return create(0, factory);
     }
 
-    // "player using 1 and 2" creates one from {@code arity} values.
+    /** "player using 1 and 2" creates one from {@code arity} values. */
     public TypeBuilder<T> create(int arity, Function<Call, T> factory) {
         library.addConstructor(name, arity, c -> {
             T created = factory.apply(c);
@@ -84,32 +86,36 @@ public final class TypeBuilder<T> {
         return this;
     }
 
-    // Create values with custom syntax instead of {@link #create}: the type's name starts the expression,
-    // and your parser reads the rest. Example: {@code dictionary with 1 as "a"}.
+    /**
+     * Create values with custom syntax instead of {@link #create}: the type's name starts the expression,
+     * and your parser reads the rest. Example: {@code dictionary with 1 as "a"}.
+     */
     public TypeBuilder<T> syntax(OperandParser parser) {
         library.addTypeOperand(name, parser);
         return this;
     }
 
-    // Turn a Java object into an EPP value of this type. Use it in your own functions and methods.
+    /** Turn a Java object into an EPP value of this type. Use it in your own functions and methods. */
     public EppValue wrap(T handle) {
         return EppValue.nativeValue(new NativeObject<>(this, Objects.requireNonNull(handle)));
     }
 
-    // The Java object behind an EPP value of this type, or null if the value is something else.
+    /** The Java object behind an EPP value of this type, or null if the value is something else. */
     public T unwrap(EppValue value) {
         if (!value.isNative()) return null;
         Object handle = value.asNative().handle();
         return javaType.isInstance(handle) ? javaType.cast(handle) : null;
     }
 
-    // A property of any kind. Pass a setter to make it writable.
+    // properties
+
+    /** A property of any kind. Pass a setter to make it writable. */
     public TypeBuilder<T> property(String propertyName, Function<T, EppValue> getter, Setter<T> setter) {
         properties.put(Library.checkName(propertyName), new Property<>(getter, setter));
         return this;
     }
 
-    // A read-only property.
+    /** A read-only property. */
     public TypeBuilder<T> property(String propertyName, Function<T, EppValue> getter) {
         return property(propertyName, getter, null);
     }
@@ -138,7 +144,6 @@ public final class TypeBuilder<T> {
         return property(propertyName, self -> EppValue.string(getter.apply(self)));
     }
 
-    // A setter for a numeric property.
     @FunctionalInterface
     public interface ObjDoubleSetter<T> {
         void set(T self, double value);
@@ -150,57 +155,61 @@ public final class TypeBuilder<T> {
             "Give it " + expected + ".");
     }
 
+    // methods
 
-    // "hero move using 1 and 2." Arity is the number of values after 'using'.
+    /** "hero move using 1 and 2." Arity is the number of values after 'using'. */
     public TypeBuilder<T> method(String methodName, int arity, MethodBody<T> body) {
         methods.put(Library.checkName(methodName), new Method<>(arity, body));
         return this;
     }
 
-    // How a value prints.
+    //  behavior
+
+    /** How a value prints. */
     public TypeBuilder<T> display(Function<T, String> display) {
         this.display = display;
         return this;
     }
 
-    // Two values are equal when this key is equal. Without it, they are equal when the Java objects are.
+    /** Two values are equal when this key is equal. Without it, they are equal when the Java objects are. */
     public TypeBuilder<T> equalBy(Function<T, Object> key) {
         this.equalKey = key;
         return this;
     }
 
-    // Give the type value semantics: assigning or passing it makes a copy, like lists. Without it, it is shared.
+    /** Give the type value semantics: assigning or passing it makes a copy, like lists. Without it, it is shared. */
     public TypeBuilder<T> copyWith(UnaryOperator<T> copier) {
         this.copier = copier;
         return this;
     }
 
-    // What "close x." does.
+    /** What "close x." does. */
     public TypeBuilder<T> onClose(Consumer<T> closer) {
         this.closer = closer;
         return this;
     }
 
+    // ollection behaviour (optional)
 
-    // "length of x".
+    /** "length of x". */
     public TypeBuilder<T> length(ToIntFunction<T> length) {
         this.length = length;
         return this;
     }
 
-    // "x contains y".
+    /** "x contains y". */
     public TypeBuilder<T> contains(BiPredicate<T, EppValue> contains) {
         this.contains = contains;
         return this;
     }
 
-    // "item 2 of x" / "x get 2". The index is {@code call.arg(0)}.
+    /** "item 2 of x" / "x get 2". The index is {@code call.arg(0)}. */
     public TypeBuilder<T> item(MethodBody<T> item) {
         this.item = item;
         return this;
     }
 
-    // "for each in x". 
+    /** "for each in x". */
     public TypeBuilder<T> items(Function<T, List<EppValue>> items) {
         this.items = items;
         return this;

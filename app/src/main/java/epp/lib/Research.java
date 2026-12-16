@@ -41,7 +41,7 @@ public final class Research {
     private static final Pattern CLASS_DECL = Pattern.compile("public\\s+(?:(?:final|abstract)\\s+)*class\\s+(\\w+)");
     private static final Pattern PACKAGE_DECL = Pattern.compile("(?m)^\\s*package\\s+([\\w.]+)\\s*;");
 
-    // @return a process exit code
+    /** @return a process exit code */
     public static int run(String[] args) {
         if (args.length != 1) {
             System.err.println("Usage: english research <Library>.java   (a Java library, or a library .jar)");
@@ -160,7 +160,7 @@ public final class Research {
         }
     }
 
-    // Installs an EPP library so every program can cite it, from any folder.
+    /** Installs an EPP library so every program can cite it, from any folder. */
     private static int installEppLibrary(Path file) throws IOException {
         String id = file.getFileName().toString().replaceAll("(?i)\\.epp$", "").toLowerCase(Locale.ROOT);
 
@@ -197,7 +197,7 @@ public final class Research {
         return 0;
     }
 
-    // Installs a dialect so any program can say "set dialect to <name>."
+    /** Installs a dialect so any program can say "set dialect to <name>." */
     private static int installDialect(Path file) throws IOException {
         String id = file.getFileName().toString().replaceAll("(?i)\\.dialect$", "").toLowerCase(Locale.ROOT);
 
@@ -254,7 +254,7 @@ public final class Research {
         }
     }
 
-    // Validates each library; returns the name to give the installed jar, or null after printing a problem.
+    /** Validates each library; returns the name to give the installed jar, or null after printing a problem. */
     private static String checkLibraries(List<EppLibrary> libraries, Path source) {
         var builtin = LibraryLoader.builtinIds();
 
@@ -311,7 +311,7 @@ public final class Research {
         }
     }
 
-    // The jar (or class folder) EPP itself is running from, so libraries can compile against it.
+    /** The jar (or class folder) EPP itself is running from, so libraries can compile against it. */
     private static String eppClasspath() {
         try {
             return Path.of(Research.class.getProtectionDomain().getCodeSource().getLocation().toURI()).toString();
@@ -328,7 +328,7 @@ public final class Research {
         }
     }
 
-    // Java source held in memory, named after the class inside it rather than after the file on disk.
+    /** Java source held in memory, named after the class inside it rather than after the file on disk. */
     private static final class InMemorySource extends SimpleJavaFileObject {
         private final String source;
 

@@ -1,0 +1,13 @@
+- Comparing in several ways.
+a x equals 5.
+
+if x isnt 3 then print "x isnt 3".
+if x isnt 3 and 4 then print "x isnt 3 and isnt 4".
+if x less than 6 then print "less than 6".
+if x is greater than or equals 5 then print "at least 5".
+if x less than 3 or equals 5 then print "less than 3, or 5".
+if (x is 1 or x is 5) and x isnt 9 then print "grouped".
+
+if x is 1 then print "one".
+else if x is 5 then print "five".
+else print "something else".

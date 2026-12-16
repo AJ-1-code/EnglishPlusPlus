@@ -143,14 +143,14 @@ while true do
                 if depth is less than old depth then do
                     depth buffer set grid y by grid x to depth.
                     screen set grid y by grid x to shade.
-                stop.
-            stop.
+                stop
+            stop
 
             angle b equals angle b plus radian.
-        stop.
+        stop
 
         angle equals angle plus radian.
-    stop.
+    stop
 
     - Build the complete frame before printing.
     an output equals "".
@@ -163,11 +163,11 @@ while true do
             a value equals screen get row by col.
             output equals output plus do item value of shades. stop.
             col equals col plus 1.
-        stop.
+        stop
 
         output equals output plus "\n".
         row equals row plus 1.
-    stop.
+    stop
 
     - Display the frame.
     write output.
@@ -176,4 +176,4 @@ while true do
     yaw equals yaw plus 0.04.
     pitch equals pitch plus 0.025.
         roll equals roll plus 0.015.
-stop.
+stop

@@ -28,10 +28,10 @@ public final class Frontend {
 
     private final LibraryLoader javaLibraries;
 
-    // Every EPP library parsed so far, by file, so each one is read and run only once.
+    /** Every EPP library parsed so far, by file, so each one is read and run only once. */
     private final Map<Path, Module> parsed = new HashMap<>();
 
-    // The files being parsed right now (outermost first), for spotting circular cites.
+    /** The files being parsed right now (outermost first), for spotting circular cites. */
     private final List<Path> loadingPaths = new ArrayList<>();
     private final List<String> loadingNames = new ArrayList<>();
 
@@ -39,12 +39,12 @@ public final class Frontend {
         this.javaLibraries = javaLibraries;
     }
 
-    // The program the user ran.
+    /** The program the user ran. */
     public Module compileMain(String code, Path file) {
         return compile(code, file, baseName(file), true);
     }
 
-    // Parse an EPP library file on its own, to check it. Throws EppError if it is invalid.
+    /** Parse an EPP library file on its own, to check it. Throws EppError if it is invalid. */
     public Module compileLibrary(Path file) throws IOException {
         String code = Files.readString(file, StandardCharsets.UTF_8);
         return compile(code, file, baseName(file), false);
@@ -75,19 +75,20 @@ public final class Frontend {
     private Module compileBody(String code, Path file, String name, boolean main) {
         Path directory = file == null || file.getParent() == null ? Path.of(".").toAbsolutePath().normalize() : file.getParent();
 
-        // First read the file with the standard words only, to see whether it asks for a dialect.
+        // Does the file start with "set dialect to ..."? Only its first sentence is read to find out, with the
+        // standard rules (a dialect's own symbols would be unreadable before the dialect is known).
         Vocabulary vocabulary = Vocabulary.core();
+        Lexer first = new Lexer(code, Set.of(), vocabulary);
+        Token dialect = CiteScanner.findDialect(first.tokenizeFirstSentence(), first.getSourceLines());
+
+        if (dialect != null) {
+            vocabulary = vocabulary.plus(loadDialect(dialect, directory, first.getSourceLines()));
+        }
+
         Lexer lexer = new Lexer(code, Set.of(), vocabulary);
+        if (dialect != null) lexer.setPreludeLines(dialect.line);   // that sentence keeps the standard rules
         Token[] tokens = lexer.tokenize();
         String[] lines = lexer.getSourceLines();
-
-        Token dialect = CiteScanner.findDialect(tokens, lines);
-        if (dialect != null) {
-            vocabulary = vocabulary.plus(loadDialect(dialect, directory, lines));
-            lexer = new Lexer(code, Set.of(), vocabulary);
-            tokens = lexer.tokenize();
-            lines = lexer.getSourceLines();
-        }
 
         Syntax syntax = new Syntax(javaLibraries::providersOf);
         List<Stmt> cites = new ArrayList<>();
@@ -139,6 +140,7 @@ public final class Frontend {
         // so when keywords were added we simply lex again with them.
         if (!syntax.keywords().isEmpty()) {
             lexer = new Lexer(code, syntax.keywords(), vocabulary);
+            if (dialect != null) lexer.setPreludeLines(dialect.line);
             tokens = lexer.tokenize();
             lines = lexer.getSourceLines();
         }
@@ -176,7 +178,7 @@ public final class Frontend {
         }
     }
 
-    // Parse an EPP library cited from another file, or reuse it if it was already parsed.
+    /** Parse an EPP library cited from another file, or reuse it if it was already parsed. */
     private Module loadLibrary(Path file, Token cited, String[] citingLines, String citingFile) {
         Path canonical = file.toAbsolutePath().normalize();
 
@@ -213,7 +215,7 @@ public final class Frontend {
         return module;
     }
 
-    // name.epp next to the citing file, then in the shared modules folder.
+    /** name.epp next to the citing file, then in the shared modules folder. */
     private static Path findLibraryFile(String name, Path directory) {
         for (Path folder : List.of(directory, LibraryLoader.modulesDir())) {
             Path candidate = folder.resolve(name + ".epp");

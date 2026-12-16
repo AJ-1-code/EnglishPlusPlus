@@ -13,33 +13,33 @@ import epp.token.Token;
  */
 public interface ParserApi {
 
-    // The next token, without consuming it. 
+    /** The next token, without consuming it. */
     Token peek();
 
-    // Is the next token this word? Works for plain words, EPP keywords (like "with") and library keywords.
+    /** Is the next token this word? Works for plain words, EPP keywords (like "with") and library keywords. */
     boolean atWord(String word);
 
-    // Consume the next token if it is this word.
+    /** Consume the next token if it is this word. */
     boolean acceptWord(String word);
 
-    // Consume this word, or fail with a clear syntax error.
+    /** Consume this word, or fail with a clear syntax error. */
     Token expectWord(String word);
 
-    // Consume a list separator: ",", ", and", or "and". Returns false if the list has ended.
+    /** Consume a list separator: ",", ", and", or "and". Returns false if the list has ended. */
     boolean acceptSeparator();
 
-    // Is the next token the period that ends the sentence?
+    /** Is the next token the period that ends the sentence? */
     boolean atSentenceEnd();
 
-    // A full expression, such as "1 plus 2". Reads left to right.
+    /** A full expression, such as "1 plus 2". Reads left to right. */
     Expr expression();
 
-    // A single operand: a value, name, function call or parenthesised group.
+    /** A single operand: a value, name, function call or parenthesised group. */
     Expr operand();
 
-    // One or more expressions joined by commas and/or "and".
+    /** One or more expressions joined by commas and/or "and". */
     List<Expr> items();
 
-    // An error pointing at the next token. Throw the result.
+    /** An error pointing at the next token. Throw the result. */
     EppError error(String type, String message, String suggestion);
 }

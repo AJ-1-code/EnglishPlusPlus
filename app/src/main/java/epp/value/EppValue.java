@@ -49,7 +49,7 @@ public final class EppValue {
         return new EppValue(Type.OBJECT, 0, Objects.requireNonNull(object));
     }
 
-    // A value implemented in Java by a library.
+    /** A value implemented in Java by a library. */
     public static EppValue nativeValue(EppNative value) {
         return new EppValue(Type.NATIVE, 0, Objects.requireNonNull(value));
     }
@@ -65,7 +65,7 @@ public final class EppValue {
     public boolean isNative() { return type == Type.NATIVE; }
     public boolean isNothing() { return type == Type.NOTHING; }
 
-    // Numbers, text, booleans and nothing: values that are not collections or objects.
+    /** Numbers, text, booleans and nothing: values that are not collections or objects. */
     public boolean isScalar() {
         return type == Type.NUMBER || type == Type.STRING || type == Type.BOOLEAN || type == Type.NOTHING;
     }
@@ -106,7 +106,7 @@ public final class EppValue {
         return (EppNative) ref;
     }
 
-    // Lists and grids have value semantics (copied on assignment); objects are shared. Custom values choose.
+    /** Lists and grids have value semantics (copied on assignment); objects are shared. Custom values choose. */
     public EppValue copyForAssignment() {
         return switch (type) {
             case LIST -> {
@@ -126,7 +126,6 @@ public final class EppValue {
         };
     }
 
-    // Returns the name of the type of this value.
     public String typeName() {
         return switch (type) {
             case NUMBER -> "number";

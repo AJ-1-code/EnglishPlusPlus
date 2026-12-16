@@ -24,8 +24,10 @@ public final class Library {
 
     public String id() { return id; }
 
-    // Add a function. Names may be several words ("create player"). Arity 0 is called by its
-    // bare name, 1 as "name value", and any arity as "name using a, b, and c".
+    /**
+     * Add a function. Names may be several words ("create player"). Arity 0 is called by its
+     * bare name, 1 as "name value", and any arity as "name using a, b, and c".
+     */
     public Library function(String name, int arity, NativeFunction body) {
         String key = checkName(name);
         if (arity < 0) throw new LibraryException("Function '" + key + "' has a negative arity.");
@@ -35,7 +37,7 @@ public final class Library {
         return this;
     }
 
-    // Add a constant, like pi.
+    /** Add a constant, like pi. */
     public Library constant(String name, EppValue value) {
         String key = checkName(name);
         if (value == null) throw new LibraryException("Constant '" + key + "' has no value.");
@@ -44,16 +46,20 @@ public final class Library {
         return this;
     }
 
-    // Reserve a word so EPP treats it as punctuation-like syntax, for files that cite this library.
-    // You need this for marker words your syntax reads (like "as" in {@code 1 as "one"}). Words you add
-    // with {@link #verb} and {@link #statement} are reserved automatically.
+    /**
+     * Reserve a word so EPP treats it as punctuation-like syntax, for files that cite this library.
+     * You need this for marker words your syntax reads (like "as" in {@code 1 as "one"}). Words you add
+     * with {@link #verb} and {@link #statement} are reserved automatically.
+     */
     public Library keyword(String word) {
         keywords.add(keywordName(word));
         return this;
     }
 
-    // A custom expression that starts with this word (several words are allowed). After the word is consumed,
-    // your parser reads the rest. Example: {@code dictionary with 1 as "a", 2 as "b"}.
+    /**
+     * A custom expression that starts with this word (several words are allowed). After the word is consumed,
+     * your parser reads the rest. Example: {@code dictionary with 1 as "a", 2 as "b"}.
+     */
     public Library operand(String name, OperandParser parser) {
         String key = checkName(name);
         if (parser == null) throw new LibraryException("Operand '" + key + "' has no parser.");
@@ -62,8 +68,10 @@ public final class Library {
         return this;
     }
 
-    // A custom sentence of the form "target verb ...". The verb becomes a reserved word. Example:
-    // {@code my dict define 4 as "x".}
+    /**
+     * A custom sentence of the form "target verb ...". The verb becomes a reserved word. Example:
+     * {@code my dict define 4 as "x".}
+     */
     public Library verb(String word, VerbParser parser) {
         String key = keywordName(word);
         if (parser == null) throw new LibraryException("Verb '" + key + "' has no parser.");
@@ -72,7 +80,7 @@ public final class Library {
         return this;
     }
 
-    // A custom sentence that begins with this word, which becomes a reserved word.
+    /** A custom sentence that begins with this word, which becomes a reserved word. */
     public Library statement(String word, StatementParser parser) {
         String key = keywordName(word);
         if (parser == null) throw new LibraryException("Statement '" + key + "' has no parser.");
@@ -87,7 +95,7 @@ public final class Library {
         return key;
     }
 
-    // Registers the custom syntax that creates a value of a type. The type already owns the name.
+    /** Registers the custom syntax that creates a value of a type. The type already owns the name. */
     void addTypeOperand(String typeName, OperandParser parser) {
         if (functions.containsKey(typeName) || operands.containsKey(typeName)) {
             throw new LibraryException("Type '" + typeName + "' has two ways of being created.");
@@ -95,8 +103,10 @@ public final class Library {
         operands.put(typeName, parser);
     }
 
-    // Add a custom type backed by the Java class {@code javaType}. Returns a builder for its
-    // constructor, properties and methods. The type's name is also the word that creates one.
+    /**
+     * Add a custom type backed by the Java class {@code javaType}. Returns a builder for its
+     * constructor, properties and methods. The type's name is also the word that creates one.
+     */
     public <T> TypeBuilder<T> type(String name, Class<T> javaType) {
         String key = checkName(name);
         claim(key);
@@ -104,7 +114,7 @@ public final class Library {
         return new TypeBuilder<>(this, key, javaType);
     }
 
-    // Registers the function that creates a value of a type. The type already owns the name.
+    /** Registers the function that creates a value of a type. The type already owns the name. */
     void addConstructor(String typeName, int arity, NativeFunction body) {
         if (arity < 0) throw new LibraryException("Constructor '" + typeName + "' has a negative arity.");
         if (functions.containsKey(typeName) || operands.containsKey(typeName)) {
@@ -131,7 +141,7 @@ public final class Library {
         }
     }
 
-    // Names are lowercase words separated by single spaces; no word may already mean something in EPP.
+    /** Names are lowercase words separated by single spaces; no word may already mean something in EPP. */
     static String checkName(String name) {
         if (name == null || name.isBlank()) throw new LibraryException("A library name cannot be empty.");
 

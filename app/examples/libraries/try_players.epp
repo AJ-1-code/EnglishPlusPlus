@@ -22,4 +22,4 @@ print length of crew.
 for member in crew do
     member move using 1 and 1.
     print member.
-stop.
+stop
