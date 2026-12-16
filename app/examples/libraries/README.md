@@ -843,9 +843,7 @@ import epp.value.EppValue;
  */
 public class GraphicsLib extends EppLibrary {
 
-    // ------------------------------------------------------------------------------------------
     // Step 1: the Java class behind the EPP type. It knows nothing about EPP.
-    // ------------------------------------------------------------------------------------------
 
     public static class Canvas {
         final BufferedImage image;
@@ -895,9 +893,7 @@ public class GraphicsLib extends EppLibrary {
         }
     }
 
-    // ------------------------------------------------------------------------------------------
     // Step 2: colors. Names like "red", or hex like "#ff8800".
-    // ------------------------------------------------------------------------------------------
 
     private static final Map<String, Color> NAMED = Map.ofEntries(
         Map.entry("black", Color.BLACK), Map.entry("white", Color.WHITE), Map.entry("red", Color.RED),
@@ -940,9 +936,7 @@ public class GraphicsLib extends EppLibrary {
         return (int) size;
     }
 
-    // ------------------------------------------------------------------------------------------
     // Step 3: describe the library.
-    // ------------------------------------------------------------------------------------------
 
     @Override
     public String id() {
@@ -1012,14 +1006,12 @@ public class GraphicsLib extends EppLibrary {
             })
             .display(cv -> "canvas " + cv.image.getWidth() + " by " + cv.image.getHeight());
 
-        // ------------------------------------------------------------------------------------------
         // Step 4: custom syntax. "draw" becomes a sentence you can write after a canvas:
         //
         //   pic draw circle at 50 by 50 with radius 20.
         //   pic draw filled rectangle from 10 by 10 to 60 by 40.
         //   pic draw line from 0 by 0 to 100 by 100.
         //   pic draw text "Hello" at 10 by 20.
-        // ------------------------------------------------------------------------------------------
 
         lib.verb("draw", (target, p) -> {
             boolean filled = p.acceptWord("filled");
