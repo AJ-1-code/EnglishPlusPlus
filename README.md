@@ -1,6 +1,14 @@
 # English++
 
+<div align="center">
+
+<img src="icons/epp.ico" alt="English++ Logo" width="180">
+
+# English++
+
 **A programming language that brings code closer to natural language.**
+
+</div>
 
 English++ (EPP) is an interpreted programming language built in Java. Its goal is to make programming feel more like writing instructions in English, without giving up the fundamental ideas that make programming powerful: variables, expressions, conditions, loops, functions, objects, and extensibility.
 
@@ -650,4 +658,4 @@ See LICENSE for the license and terms of use.
 
 ---
 
-**English++ is an ongoing project.** The language, interpreter, libraries, and tooling will continue to evolve. Feedback and contributions help shape its future.
+**English++ is an ongoing project.** The language, interpreter, libraries, and tooling will continue to evolve. Feedback and contributions help shape its future.
