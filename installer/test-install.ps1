@@ -50,3 +50,4 @@ Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 
 if ($script:failures) { Write-Host "$script:failures check(s) failed"; exit 1 }
 Write-Host 'All installer checks passed'
+exit 0
