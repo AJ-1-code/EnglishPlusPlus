@@ -70,8 +70,8 @@ You need:
 Your library's imports are **Java package names**, not folder paths:
 
 ```java
-import epp.lib.*;                                  // EppLibrary, Library, Call, TypeBuilder, ...
-import static epp.value.EppValue.*;                // number(...), string(...), bool(...), list(...), NOTHING
+import epp.lib.*;                 
+import static epp.value.EppValue.*;
 ```
 
 Do not write something like `import Users.you.documents.epp...`. The classes come from `english.jar`.
@@ -100,7 +100,7 @@ public class GreetingsLib extends EppLibrary {
 
     @Override
     public String id() {
-        return "greetings";                       // what programs write after 'cite'
+        return "greetings";
     }
 
     @Override
@@ -192,7 +192,7 @@ public static class Canvas {
         pen = image.createGraphics();
         pen.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        pen.setColor(Color.WHITE);              // start with a white page
+        pen.setColor(Color.WHITE); // start with a white page
         pen.fillRect(0, 0, width, height);
         pen.setColor(color);
     }
@@ -279,7 +279,7 @@ The `Call` gives you the inputs, already type-checked:
 
 ```java
 private static int channel(Call c, int index) {
-    double value = c.number(index);              // wrong type? EPP reports a normal TypeError for you
+    double value = c.number(index); // wrong type? EPP reports a normal TypeError for you
     if (value < 0 || value > 255) {
         throw c.error("ValueError", "A color channel must be from 0 to 255, but this is " + value + ".",
             "Use numbers from 0 to 255.");
@@ -301,7 +301,7 @@ Functions may have several-word names (`"repeat text"`, `"circle area"`), and co
 
 ```java
 TypeBuilder<Canvas> canvas = lib.type("canvas", Canvas.class)
-    .create(2, c -> new Canvas(canvasSize(c, 0), canvasSize(c, 1)))     // canvas using 200 and 120
+    .create(2, c -> new Canvas(canvasSize(c, 0), canvasSize(c, 1)))// canvas using 200 and 120
 ```
 
 `.create(arity, factory)` makes the word `canvas` build one. With two inputs, a program writes
@@ -310,8 +310,8 @@ TypeBuilder<Canvas> canvas = lib.type("canvas", Canvas.class)
 **Properties** are read with `pic's width` and changed with `pic's color equals "red".`:
 
 ```java
-    .numberProperty("width", cv -> cv.image.getWidth())                  // read-only (no setter)
-    .numberProperty("height", cv -> cv.image.getHeight())                // read-only
+    .numberProperty("width", cv -> cv.image.getWidth()) // read-only (no setter)
+    .numberProperty("height", cv -> cv.image.getHeight()) // read-only
     .numberProperty("thickness", cv -> cv.thickness, (cv, v) -> cv.thickness = (float) Math.max(0.5, v))
     .property("color", cv -> string(hex(cv.color)),
         (cv, v, call) -> {
@@ -341,7 +341,7 @@ TypeBuilder<Canvas> canvas = lib.type("canvas", Canvas.class)
     .method("filled circle", 3, (cv, c) -> { cv.circle(c.number(0), c.number(1), c.number(2), true); return NOTHING; })
     .method("text", 3, (cv, c) -> { cv.text(c.string(0), c.number(1), c.number(2)); return NOTHING; })
     .method("pixel", 2, (cv, c) -> {
-        int x = c.index(0, cv.image.getWidth());      // checks 0 <= x < width, with EPP's normal IndexError
+        int x = c.index(0, cv.image.getWidth()); // checks 0 <= x < width, with EPP's normal IndexError
         int y = c.index(1, cv.image.getHeight());
         return string(hex(new Color(cv.image.getRGB(x, y))));
     })
@@ -432,7 +432,7 @@ lib.verb("draw", (target, p) -> {
     boolean filled = p.acceptWord("filled");
 
     if (p.acceptWord("line")) {
-        Expr[] a = corners(p);                          // from x by y to x by y
+        Expr[] a = corners(p);// from x by y to x by y
         return ctx -> canvasOf(ctx, target).line(num(ctx, a[0]), num(ctx, a[1]), num(ctx, a[2]), num(ctx, a[3]));
     }
 
@@ -442,7 +442,7 @@ lib.verb("draw", (target, p) -> {
         p.expectWord("by");
         Expr y = p.expression();
         p.expectWord("with");
-        p.acceptWord("radius");                         // the word "radius" is optional
+        p.acceptWord("radius"); // the word "radius" is optional
         Expr radius = p.expression();
         return ctx -> canvasOf(ctx, target).circle(num(ctx, x), num(ctx, y), num(ctx, radius), filled);
     }
