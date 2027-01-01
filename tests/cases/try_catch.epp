@@ -1,0 +1,1 @@
+try do print 1 over 0. done. catch the problem print "got it". else print "no".

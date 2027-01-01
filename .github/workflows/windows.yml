@@ -1,0 +1,21 @@
+name: Windows build and install test
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+      - name: Build installer
+        shell: powershell
+        run: .\installer\build.ps1
+      - name: Language tests on the bundled runtime
+        run: java tests/RunTests.java build\stage\runtime\bin\java.exe -jar build\stage\english.jar
+      - name: Install, verify without Java, uninstall
+        shell: powershell
+        run: .\installer\test-install.ps1 -Setup build\dist\EnglishPlusPlus-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with: { name: EnglishPlusPlus-Setup, path: build/dist/EnglishPlusPlus-Setup.exe }

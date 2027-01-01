@@ -4,22 +4,17 @@
 # so the two styles can be mixed. Remember that the sentence "set dialect to code." itself still ends
 # with a period (the dialect isn't active until after it); everything after it can use ;
 
-# --- declarations and assignment ---
 a = var
 an = var
 the = const
 equals = =
 
-# --- punctuation and blocks ---
 . = ;
 do = {
-stop = }
-then = :
+done = }
 
-# --- comments: // starts a comment (anywhere on a line), and "-" becomes minus ---
 - = //
 
-# --- comparisons ---
 is = ==
 is not = !=
 greater than = >
@@ -27,12 +22,10 @@ less than = <
 greater than or equals = >=
 less than or equals = <=
 
-# --- logic ---
 and = &&
 or = ||
 not = !
 
-# --- math ---
 plus = +
 minus = -
 times = *
@@ -40,7 +33,6 @@ over = /
 power = **
 modulo = %
 
-# --- statements and keywords ---
 give back = return
 leave = break
 skip = continue

@@ -7,20 +7,20 @@ print pi times 2.
 
 to square use number do
     give back number times number.
-stop
+done.
 
 to circle area use radius do
     give back round (pi times square using radius).
-stop
+done.
 
-an essay about rectangle equals header do
+essay about rectangle: header:
     a width equals 1.
     a height equals 1.
-stop body do
+ body:
     to area do
         give back width times height.
-    stop
-stop closing do
-stop
+    done.
+ closing:
+done.
 
 share circle area, pi times two, and rectangle.

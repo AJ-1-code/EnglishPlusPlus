@@ -1,42 +1,43 @@
+cite lists.
 - # 1. Basic expression grouping
 
 a number equals 10.
-a result equals do number plus 5. stop.
+a result equals (number plus 5).
 print result.
 
 - # 2. Arithmetic grouping
 
 an x equals 10.
 a y equals 3.
-an arithmetic result equals do x plus y times 2. stop.
+an arithmetic result equals (x plus y times 2).
 print arithmetic result.
 
 - # 3. String concatenation
 
 a name equals "Alex".
 an age equals 20.
-print "Hello " plus name plus ", next year you are " plus do age plus 1. stop.
+print "Hello " plus name plus ", next year you are " plus (age plus 1).
 
 - # 4. Variable reassignment
 
 a score equals 10.
-score equals do score times 2. stop.
+score equals (score times 2).
 print score.
 
 - # 5. Debug
 
 a value equals 8.
-debug do value plus 12. stop.
+debug (value plus 12).
 
 - # 6. Conditional assignment
 
 x equals 10.
-a conditional result equals 100 if do x plus 5. stop. is greater than 12 else it equals 0.
+a conditional result equals 100 if (x plus 5) is greater than 12 else it equals 0.
 print conditional result.
 
 - # 7. If condition
 
-if do x plus 5. stop. is greater than 12 then
+if (x plus 5) is greater than 12 then
     print "If condition passed".
 
 - # 8. Basic do block
@@ -44,14 +45,14 @@ if do x plus 5. stop. is greater than 12 then
 do
     a block value equals 10.
     print block value.
-stop.
+done.
 
 - # 9. Expression inside a do block
 
 do
     a block number equals 10.
-    print do block number plus 5. stop.
-stop.
+    print (block number plus 5).
+done.
 
 - # 10. Nested do blocks
 
@@ -60,47 +61,47 @@ do
 
     do
         an inner number equals 10.
-        print do outer number plus inner number. stop.
-    stop.
-stop.
+        print (outer number plus inner number).
+    done.
+done.
 
 - # 11. Expression group inside an if block
 
 a condition number equals 10.
 
-if do condition number plus 5. stop. is greater than 12 do
+if (condition number plus 5) is greater than 12 do
     print "Expression inside if passed".
-stop.
+done.
 
 - # 12. While condition
 
 a counter equals 0.
 
-while do counter plus 1. stop. is less than 5 do
+while (counter plus 1) is less than 5 do
     print counter.
     counter equals counter plus 1.
-stop.
+done.
 
 - # 13. For loop with expression in its body
 
 for i from 1 to 3 do
-    print do i times 10. stop.
-stop.
+    print (i times 10).
+done.
 
 - # 14. Multiple expression groups
 
 a first number equals 10.
 a second number equals 20.
 
-print do first number plus 5. stop. plus do second number times 2. stop.
+print (first number plus 5) plus (second number times 2).
 
 - # 15. Nested expression groups
 
 a nested number equals 10.
-print do nested number plus do 5 times 2. stop. stop.
+print (nested number plus (5 times 2)).
 
 - # 16. Expression groups inside a list
 
 a list number equals 5.
-a test numbers equals list of do list number plus 1. stop., do list number times 2. stop., and 20.
-print test numbers.
+a test numbers equals list of (list number plus 1), (list number times 2), and 20.
+print test numbers.

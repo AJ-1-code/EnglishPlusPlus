@@ -1,0 +1,24 @@
+essay about Dog:
+  header:
+    age equals 1 as integer.
+    weight equals 2.
+    breed equals "mutt".
+  body:
+    to speak print breed plus " " plus age, then print "woof".
+    to grow use years do
+        age add years.
+    done.
+    to birthday then grow 1.
+    to double give back age times 2.
+    to quad give back double times 2.
+  closing:
+    print "bye " plus breed.
+done.
+a dog equals essay about Dog using 10, 20, "chihuahua".
+dog speak.
+dog birthday.
+dog grow 2.
+print dog's age.
+print dog quad.
+a pup equals Dog using breed equals "pug".
+print pup's breed plus pup's weight.

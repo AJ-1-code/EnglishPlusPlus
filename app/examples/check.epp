@@ -9,8 +9,8 @@ check day do
     otherwise do
         print "Midweek".
         print "Keep going!".
-    stop
-stop
+    done.
+done.
 
 - Math reads left to right. Parentheses change the order.
 print 2 plus 3 times 4.

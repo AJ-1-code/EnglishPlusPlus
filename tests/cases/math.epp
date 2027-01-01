@@ -1,0 +1,7 @@
+print 2 plus 3 times 4.
+print 2 plus (3 times 4).
+print ((1 plus 1) times (2 plus 1)) power 2.
+x equals 1.
+print x plus 3 all power 4.
+print x plus 2 all times 5.
+print x minus 3 all power 2.

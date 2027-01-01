@@ -22,7 +22,7 @@ while counter is less than 6 do
     write " ".
     wait 500.
     counter equals counter plus 1.
-stop
+done.
 
 print "".
 print "Finished!".

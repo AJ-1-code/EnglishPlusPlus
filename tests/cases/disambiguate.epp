@@ -1,0 +1,7 @@
+health equals 100.
+to heal use amount do
+    health add amount.
+done.
+heal 10.
+health add 10.
+print health.

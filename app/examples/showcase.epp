@@ -1,0 +1,86 @@
+cite lists, grids, arrays and math.
+
+- Variables, constants and types. The article is optional.
+the max health equals 100.
+hero name equals "Sir Loin" as string.
+a level equals 1 as integer.
+an alive equals true as boolean.
+initial equals "S" as character.
+
+- Casting is always on purpose.
+print 5.9 as integer.
+print "41" as integer plus 1.
+
+- Math runs left to right. "all" closes what came before.
+x equals 1.
+print x plus 3 all power 2.
+x add 4.
+x mul 3.
+print x.
+print 6 bit and 3.
+print 1 shift left 4.
+
+- Blocks and one-line blocks.
+if alive do
+    print hero name plus " lives!".
+done.
+if level is 1 print "rookie", then level inc, then print level.
+
+- Methods.
+to sum use a, b do
+    give back a plus b.
+done.
+to dance print "left foot right stomp", then print "right foot left stomp", then print "cha cha real smooth".
+to fib use n do
+    if n is less than 2 give back n.
+    give back fib n minus 1 all plus fib n minus 2.
+done.
+print sum 5, 10.
+print fib 10.
+dance.
+
+- Essays.
+essay about Health Pot:
+    header:
+        health regen equals 1.
+    closing:
+        print "*glug* the pot is gone".
+done.
+
+essay about Player:
+    header:
+        health equals 50.
+        speed equals 5.
+    body:
+        to drink use pot do
+            health add pot's health regen.
+            if health is greater than max health then health equals max health.
+        done.
+        to report print "health is " plus health.
+    closing:
+        print "Player destroyed".
+done.
+
+a player equals essay about Player using speed equals 7.
+player drink essay about Health Pot using health regen equals 4.
+player report.
+
+- Collections come from libraries.
+loot equals list of 3, 9, 4.
+loot add 10.
+print loot.
+print loot sum.
+print loot largest.
+print loot times 2.
+board equals 2 by 3 grid of 0s.
+board set 1 by 2 to 7.
+print board.
+cube equals 2 by 2 by 2 array of 1s.
+print cube sum.
+print sqrt 81.
+
+for coin in loot print coin.
+
+try do
+    max health equals 1.
+done. catch the problem print problem.

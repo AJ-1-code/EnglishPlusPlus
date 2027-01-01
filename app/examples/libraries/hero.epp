@@ -1,3 +1,4 @@
+cite lists.
 - Uses the EPP library 'player' (player.epp, next to this file).
 - It never cites 'players': the Java values keep working anyway.
 cite player.

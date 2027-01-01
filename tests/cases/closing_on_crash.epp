@@ -1,0 +1,10 @@
+essay about Health Pot:
+  header:
+    health regen equals 1.
+  body:
+    to amount give back health regen.
+  closing:
+    print "pot gone " plus health regen.
+done.
+a p equals Health Pot.
+print 1 over 0.

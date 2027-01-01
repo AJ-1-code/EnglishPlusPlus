@@ -1,0 +1,9 @@
+essay about Cat: header: age equals 1. done.
+rex equals Cat.
+step equals 4.
+rex's age inc.
+rex's age add step.
+rex's age sub 1.
+rex's age mul 2.
+if true rex's age inc, then print rex's age.
+print rex's age bit and 2.

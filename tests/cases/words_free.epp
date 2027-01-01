@@ -1,0 +1,4 @@
+list equals 1.
+grid equals 2.
+line equals 3.
+print list plus grid plus line.

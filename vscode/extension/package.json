@@ -1,0 +1,56 @@
+
+{
+  "name": "epp-language",
+  "displayName": "EPP Language Support",
+  "description": "Syntax highlighting and execution support for the EPP programming language.",
+  "version": "0.3.0",
+  "publisher": "fishybusiness",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": ["Programming Languages"],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onCommand:epp.runFile"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "epp",
+        "aliases": ["EPP", "epp"],
+        "extensions": [".epp"],
+        "configuration": "./language-config.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "epp",
+        "scopeName": "source.epp",
+        "path": "./syntaxes/epp.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "epp.runFile",
+        "title": "Run English++",
+        "icon": "$(play)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "epp.runFile",
+          "when": "resourceLangId == epp",
+          "group": "navigation"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "epp.runFile",
+        "key": "ctrl+shift+r",
+        "when": "editorTextFocus && resourceLangId == epp"
+      }
+    ]
+  }
+}

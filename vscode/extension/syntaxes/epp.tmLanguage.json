@@ -1,0 +1,61 @@
+
+{
+  "scopeName": "source.epp",
+  "patterns": [
+    {
+      "name": "comment.line.epp",
+      "match": "^\\s*-.*$"
+    },
+    {
+      "name": "string.quoted.double.epp",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.epp",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "constant.numeric.epp",
+      "match": "\\b\\d+(?:\\.\\d+)?s?\\b"
+    },
+    {
+      "name": "constant.language.boolean.epp",
+      "match": "(?i:\\b(?:true|false)\\b)"
+    },
+    {
+      "name": "keyword.operator.epp",
+      "match": "(?i:\\b(?:equals|plus|minus|times|over|divided\\s+by|power|modulo|root|and|or|not|is|less\\s+than|greater\\s+than|less|greater|than|all|as|bit\\s+(?:and|or|xor|not)|shift\\s+(?:left|right))\\b)"
+    },
+    {
+      "name": "keyword.control.epp",
+      "match": "(?i:\\b(?:if|then|check|when|do|done|otherwise|while|for|in|from|to|by|leave|skip|try|catch|else)\\b)"
+    },
+    {
+      "name": "keyword.other.epp",
+      "match": "(?i:\\b(?:cite|share|integer|decimal|string|boolean|character|inc|dec|sub|mul|div|pow|mod|array|print|debug|write|wipe|list|nothing|add|remove|insert|at|clear|item|length|contains|of|get|set|grid|essay|about|header|body|closing|using|use|give|back|it|close|read|line|with|type|wait|end)\\b)"
+    },
+    {
+      "name": "punctuation.terminator.epp",
+      "match": "\\."
+    },
+    {
+      "name": "punctuation.separator.epp",
+      "match": ","
+    },
+    {
+      "name": "punctuation.definition.epp",
+      "match": "[()\\[\\]{}]"
+    },
+    {
+      "name": "punctuation.accessor.epp",
+      "match": "'s\\b"
+    },
+    {
+      "name": "variable.other.epp",
+      "match": "\\b[a-zA-Z_][a-zA-Z_0-9]*\\b"
+    }
+  ]
+}

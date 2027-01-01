@@ -1,31 +1,32 @@
-an essay about dog equals header do
+cite lists.
+essay about dog: header:
     an x equals 0.
     a y equals 0.
     the species equals "canine".
     a tricks equals list of nothing.
-stop body do
+ body:
     to bark use size do
         if size equals "big" then print "RUFF!".
         if size equals "small" then print "ruff...".
-    stop
+    done.
     to move use dx and dy do
         x equals x plus dx.
         y equals y plus dy.
         give back x plus y.
-    stop
+    done.
     to learn use trick do
         tricks add trick.
-    stop
+    done.
     to describe do
-        give back species plus " at " plus x plus ", " plus y.
-    stop
+        give back species plus " at " plus x plus ", " plus y plus " does " plus tricks.
+    done.
     to fact use n do
         if n is less than 2 then give back 1.
         give back n times it fact using n minus 1.
-    stop
-stop closing do
+    done.
+ closing:
     print "goodbye dog".
-stop
+done.
 
 a my dog equals essay about dog using nothing.
 my dog bark using "small".
@@ -41,14 +42,15 @@ print my dog's tricks.
 my dog's tricks add "beg".
 print my dog's tricks.
 print my dog fact using 10.
-a puppy equals essay about dog using 1, 2, and "wolf".
+a instincts equals list of "pounce", "run", "howl".
+a puppy equals essay about dog using 2, 2, "wolf", instincts.
 print puppy describe.
 try do
     my dog's species equals "cat".
-stop
+done.
 catch the err do
     print err.
-stop
+done.
 a same equals my dog.
 same's x equals 99.
 print my dog's x.

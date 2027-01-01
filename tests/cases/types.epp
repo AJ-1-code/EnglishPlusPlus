@@ -1,0 +1,12 @@
+a i equals 5 as integer.
+a d equals 2.5 as decimal.
+a s equals "Arthur" as string.
+a b equals true as boolean.
+a c equals "x" as character.
+a z equals nothing as nothing.
+print type of i.
+print type of d.
+print type of s.
+print type of b.
+print type of c.
+print type of z.

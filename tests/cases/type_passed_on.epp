@@ -1,0 +1,5 @@
+to spoil use v do
+    v equals 1.5.
+done.
+n equals 1 as integer.
+spoil n.

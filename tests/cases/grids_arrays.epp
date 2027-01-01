@@ -1,0 +1,11 @@
+cite grids and arrays.
+g equals 2 by 2 grid of 1, 2, 3, 4.
+print g.
+print g plus 1.
+print g sum.
+g set 0 by 1 to 9.
+print g get 0 by 1.
+cube equals 2 by 2 by 2 array of 1s.
+print cube sum.
+cube set at using 1, 1, 1 to 5.
+print cube get at using 1, 1, 1.

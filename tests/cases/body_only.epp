@@ -1,0 +1,8 @@
+essay about Player:
+    body:
+        to jump do
+            print "Jumping!".
+        done.
+done.
+a p equals Player.
+p jump.

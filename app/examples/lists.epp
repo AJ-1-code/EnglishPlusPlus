@@ -1,3 +1,4 @@
+cite lists.
 a list1 equals list of 1, 2, and 3.
 a list2 equals list of nothing.
 a pair equals list of "a" and "b".
@@ -19,12 +20,12 @@ print length of list2.
 if list1 contains 2 then print "has 2".
 if list1 contains 9 do
     print "no".
-stop
+done.
 otherwise do
     print "has no 9".
-stop
+done.
 print list1 plus 10.
-print list1 times list1.
+print list1 times list1.    
 a copy equals list1.
 copy add 4.
 print list1.
@@ -33,27 +34,27 @@ the frozen equals list of 1 and 2.
 try frozen add 3.
 catch the e do
     print e.
-stop
+done.
 for i in list1 do
     print i times 2.
-stop
+done.
 for i from 1 to 5 by 2 do
     print i.
-stop
+done.
 for i from 3 to 1 by -1 do
     if i equals 2 then skip.
     print "down " plus i.
-stop
+done.
 an n equals 0.
 while true do
     n equals n plus 1.
     if n is greater than 3 then leave.
-stop
+done.
 print n.
 an x equals 5.
 if x is 1, 2, or 5 do
     print "one two or five".
-stop
+done.
 if x is greater than 3 and less than 10 then print "range ok".
 if x is not 5 then print "bad".
 otherwise print "x is 5".

@@ -1,0 +1,7 @@
+apple equals "fruit".
+print apple.
+a pear equals 1.
+an orange equals 2.
+max health equals 100.
+pear equals 5.
+print pear plus orange plus max health.

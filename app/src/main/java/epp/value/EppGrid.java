@@ -2,9 +2,7 @@ package epp.value;
 
 import java.util.Arrays;
 
-// A fixed-size rows x cols table, stored row by row. Indexes start at 0.
 public final class EppGrid {
-
     public final int rows;
     public final int cols;
     private final EppValue[] cells;
@@ -38,33 +36,42 @@ public final class EppGrid {
 
     public EppGrid copy() {
         EppGrid copy = new EppGrid(rows, cols, null);
+
         for (int i = 0; i < cells.length; i++) {
             copy.cells[i] = cells[i].copyForAssignment();
         }
+
         return copy;
     }
 
     @Override
     public String toString() {
         StringBuilder out = new StringBuilder("[");
+
         for (int r = 0; r < rows; r++) {
-            if (r > 0) out.append(", ");
+            if (r > 0) {
+                out.append(", ");
+            }
+
             out.append("[");
+
             for (int c = 0; c < cols; c++) {
-                if (c > 0) out.append(", ");
+                if (c > 0) {
+                    out.append(", ");
+                }
+
                 out.append(get(r, c));
             }
+
             out.append("]");
         }
+
         return out.append("]").toString();
     }
 
     @Override
     public boolean equals(Object obj) {
-        return obj instanceof EppGrid other
-            && rows == other.rows
-            && cols == other.cols
-            && Arrays.equals(cells, other.cells);
+        return obj instanceof EppGrid other && rows == other.rows && cols == other.cols && Arrays.equals(cells, other.cells);
     }
 
     @Override

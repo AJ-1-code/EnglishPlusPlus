@@ -1,20 +1,21 @@
 package epp.value;
 
+import epp.builtin.StandardLibs.GridValue;
+import epp.builtin.StandardLibs.ListValue;
+import epp.lib.EppNative;
+import epp.runtime.Guts.EppObject;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import epp.lib.EppNative;
-import epp.runtime.EppObject;
-
 public final class EppValue {
-
     public enum Type {
         NUMBER, STRING, BOOLEAN, LIST, GRID, OBJECT, NATIVE, NOTHING
     }
 
     public static final EppValue NOTHING = new EppValue(Type.NOTHING, 0, null);
-
+    private static final EppValue[] SMALL = new EppValue[1152];
     private final Type type;
     private final double numberValue;
     private final Object ref;
@@ -26,6 +27,19 @@ public final class EppValue {
     }
 
     public static EppValue number(double value) {
+        // reuse the small numbers so loops dont make a million copies of 1
+        int small = (int) value;
+
+        if (small == value && small >= -128 && small < 1024 && (small != 0 || Double.doubleToRawLongBits(value) == 0)) {
+            EppValue cached = SMALL[small + 128];
+
+            if (cached == null) {
+                SMALL[small + 128] = cached = new EppValue(Type.NUMBER, small, null);
+            }
+
+            return cached;
+        }
+
         return new EppValue(Type.NUMBER, value, null);
     }
 
@@ -34,38 +48,70 @@ public final class EppValue {
     }
 
     public static EppValue bool(boolean value) {
-        return new EppValue(Type.BOOLEAN, value ? 1 : 0, null);
+        int asNumber2;
+
+        if (value) {
+            asNumber2 = 1;
+        } else {
+            asNumber2 = 0;
+        }
+
+        return new EppValue(Type.BOOLEAN, asNumber2, null);
     }
 
     public static EppValue list(List<EppValue> values) {
-        return new EppValue(Type.LIST, 0, new ArrayList<>(Objects.requireNonNull(values)));
+        // System.out.println("list of " + values.size());
+        return new EppValue(Type.LIST, 0, new epp.builtin.StandardLibs.ListValue(Objects.requireNonNull(values)));
     }
 
     public static EppValue grid(EppGrid grid) {
-        return new EppValue(Type.GRID, 0, Objects.requireNonNull(grid));
+        return new EppValue(Type.GRID, 0, new epp.builtin.StandardLibs.GridValue(Objects.requireNonNull(grid)));
     }
 
     public static EppValue object(EppObject object) {
         return new EppValue(Type.OBJECT, 0, Objects.requireNonNull(object));
     }
 
-    /** A value implemented in Java by a library. */
     public static EppValue nativeValue(EppNative value) {
         return new EppValue(Type.NATIVE, 0, Objects.requireNonNull(value));
     }
 
-    public Type getType() { return type; }
+    public Type getType() {
+        return type;
+    }
 
-    public boolean isNumber() { return type == Type.NUMBER; }
-    public boolean isString() { return type == Type.STRING; }
-    public boolean isBoolean() { return type == Type.BOOLEAN; }
-    public boolean isList() { return type == Type.LIST; }
-    public boolean isGrid() { return type == Type.GRID; }
-    public boolean isObject() { return type == Type.OBJECT; }
-    public boolean isNative() { return type == Type.NATIVE; }
-    public boolean isNothing() { return type == Type.NOTHING; }
+    public boolean isNumber() {
+        return type == Type.NUMBER;
+    }
 
-    /** Numbers, text, booleans and nothing: values that are not collections or objects. */
+    public boolean isString() {
+        return type == Type.STRING;
+    }
+
+    public boolean isBoolean() {
+        return type == Type.BOOLEAN;
+    }
+
+    public boolean isList() {
+        return type == Type.LIST;
+    }
+
+    public boolean isGrid() {
+        return type == Type.GRID;
+    }
+
+    public boolean isObject() {
+        return type == Type.OBJECT;
+    }
+
+    public boolean isNative() {
+        return type == Type.NATIVE;
+    }
+
+    public boolean isNothing() {
+        return type == Type.NOTHING;
+    }
+
     public boolean isScalar() {
         return type == Type.NUMBER || type == Type.STRING || type == Type.BOOLEAN || type == Type.NOTHING;
     }
@@ -85,15 +131,22 @@ public final class EppValue {
         return numberValue != 0;
     }
 
-    @SuppressWarnings("unchecked")
     public List<EppValue> asList() {
         requireType(Type.LIST);
-        return (List<EppValue>) ref;
+        return ((epp.builtin.StandardLibs.ListValue) ref).items();
     }
 
     public EppGrid asGrid() {
         requireType(Type.GRID);
-        return (EppGrid) ref;
+        return ((epp.builtin.StandardLibs.GridValue) ref).grid();
+    }
+
+    public EppNative container() {
+        if (type == Type.LIST || type == Type.GRID || type == Type.NATIVE) {
+            return (EppNative) ref;
+        } else {
+            return null;
+        }
     }
 
     public EppObject asObject() {
@@ -106,37 +159,59 @@ public final class EppValue {
         return (EppNative) ref;
     }
 
-    /** Lists and grids have value semantics (copied on assignment); objects are shared. Custom values choose. */
     public EppValue copyForAssignment() {
-        return switch (type) {
-            case LIST -> {
-                ArrayList<EppValue> copy = new ArrayList<>();
-                for (EppValue item : asList()) {
-                    copy.add(item.copyForAssignment());
-                }
-                yield new EppValue(Type.LIST, 0, copy);
-            }
-            case GRID -> new EppValue(Type.GRID, 0, asGrid().copy());
-            case NATIVE -> {
-                EppNative original = asNative();
-                EppNative copy = original.copy();
-                yield copy == original ? this : nativeValue(copy);
-            }
-            default -> this;
-        };
+        if (type != Type.LIST && type != Type.GRID && type != Type.NATIVE) {
+            return this;
+        }
+
+        EppNative original = (EppNative) ref;
+        EppNative copy = original.copy();
+
+        if (copy == original) {
+            return this;
+        } else {
+            return new EppValue(type, 0, copy);
+        }
     }
 
     public String typeName() {
-        return switch (type) {
-            case NUMBER -> "number";
-            case STRING -> "string";
-            case BOOLEAN -> "boolean";
-            case LIST -> "list";
-            case GRID -> "grid";
-            case NOTHING -> "nothing";
-            case OBJECT -> "essay about " + asObject().getEppClass().name();
-            case NATIVE -> asNative().typeName();
-        };
+        switch (type) {
+            case NUMBER: {
+                return "number";
+            }
+
+            case STRING: {
+                return "string";
+            }
+
+            case BOOLEAN: {
+                return "boolean";
+            }
+
+            case LIST: {
+                return "list";
+            }
+
+            case GRID: {
+                return "grid";
+            }
+
+            case NOTHING: {
+                return "nothing";
+            }
+
+            case OBJECT: {
+                return "essay about " + asObject().getEppClass().name();
+            }
+
+            case NATIVE: {
+                return asNative().typeName();
+            }
+
+            default: {
+                throw new IllegalStateException("how did we even get here");
+            }
+        }
     }
 
     private void requireType(Type expected) {
@@ -146,51 +221,290 @@ public final class EppValue {
     }
 
     private static String formatNumber(double value) {
-        if (Double.isFinite(value)
-                && value == Math.rint(value)
-                && value >= Long.MIN_VALUE
-                && value <= Long.MAX_VALUE) {
+        if (Double.isFinite(value) && value == Math.rint(value) && value >= Long.MIN_VALUE && value <= Long.MAX_VALUE) {
             return Long.toString((long) value);
         }
+
         return Double.toString(value);
     }
 
     @Override
     public String toString() {
-        return switch (type) {
-            case NUMBER -> formatNumber(numberValue);
-            case STRING -> (String) ref;
-            case BOOLEAN -> Boolean.toString(numberValue != 0);
-            case LIST -> ref.toString();
-            case GRID -> ref.toString();
-            case NOTHING -> "nothing";
-            case OBJECT -> "<" + typeName() + ">";
-            case NATIVE -> asNative().display();
-        };
+        switch (type) {
+            case NUMBER: {
+                return formatNumber(numberValue);
+            }
+
+            case STRING: {
+                return (String) ref;
+            }
+
+            case BOOLEAN: {
+                return Boolean.toString(numberValue != 0);
+            }
+
+            case LIST:
+
+            case GRID: {
+                return ((EppNative) ref).display();
+            }
+
+            case NOTHING: {
+                return "nothing";
+            }
+
+            case OBJECT: {
+                return "<" + typeName() + ">";
+            }
+
+            case NATIVE: {
+                return asNative().display();
+            }
+
+            default: {
+                throw new IllegalStateException("how did we even get here");
+            }
+        }
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (!(obj instanceof EppValue other)) return false;
-        if (type != other.type) return false;
+        if (this == obj) {
+            return true;
+        }
 
-        return switch (type) {
-            case NUMBER, BOOLEAN -> numberValue == other.numberValue;
-            case NOTHING -> true;
-            case OBJECT -> ref == other.ref;
-            default -> ref.equals(other.ref);
-        };
+        if (!(obj instanceof EppValue other)) {
+            return false;
+        }
+
+        if (type != other.type) {
+            return false;
+        }
+
+        switch (type) {
+            case NUMBER:
+
+            case BOOLEAN: {
+                return numberValue == other.numberValue;
+            }
+
+            case NOTHING: {
+                return true;
+            }
+
+            case OBJECT: {
+                return ref == other.ref;
+            }
+
+            default: {
+                return ref.equals(other.ref);
+            }
+        }
     }
 
     @Override
     public int hashCode() {
-        return switch (type) {
-            case NUMBER -> Double.hashCode(numberValue == 0 ? 0 : numberValue);
-            case BOOLEAN -> Double.hashCode(numberValue);
-            case NOTHING -> 0;
-            case OBJECT -> System.identityHashCode(ref);
-            default -> Objects.hash(type, ref);
-        };
+        switch (type) {
+            case NUMBER: {
+                double n;
+
+                if (numberValue == 0) {
+                    n = 0;
+                } else {
+                    n = numberValue;
+                }
+
+                return Double.hashCode(n);
+            }
+
+            case BOOLEAN: {
+                return Double.hashCode(numberValue);
+            }
+
+            case NOTHING: {
+                return 0;
+            }
+
+            case OBJECT: {
+                return System.identityHashCode(ref);
+            }
+
+            default: {
+                return Objects.hash(type, ref);
+            }
+        }
+    }
+
+    public enum EppType {
+        // the types. finally
+        INTEGER, DECIMAL, STRING, BOOLEAN, CHARACTER, NOTHING;
+
+        private static final double LARGEST_EXACT = 9007199254740992.0;
+
+        public String word() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
+
+        public static EppType of(String word) {
+            for (EppType type : values()) {
+                if (type.word().equals(word)) {
+                    return type;
+                }
+            }
+
+            return null;
+        }
+
+        public boolean accepts(EppValue value) {
+            switch (this) {
+                case INTEGER: {
+                    return value.isNumber() && isWhole(value.asNumber());
+                }
+
+                case DECIMAL: {
+                    return value.isNumber();
+                }
+
+                case STRING: {
+                    return value.isString();
+                }
+
+                case BOOLEAN: {
+                    return value.isBoolean();
+                }
+
+                case CHARACTER: {
+                    return value.isString() && value.asString().length() == 1;
+                }
+
+                case NOTHING: {
+                    return value.isNothing();
+                }
+
+                default: {
+                    throw new IllegalStateException("how did we even get here");
+                }
+            }
+        }
+
+        private static boolean isWhole(double number) {
+            return number == Math.rint(number) && Math.abs(number) <= LARGEST_EXACT;
+        }
+
+        public EppValue defaultValue() {
+            switch (this) {
+                case INTEGER:
+
+                case DECIMAL: {
+                    return EppValue.number(0);
+                }
+
+                case STRING: {
+                    return EppValue.string("");
+                }
+
+                case BOOLEAN: {
+                    return EppValue.bool(false);
+                }
+
+                case CHARACTER: {
+                    return EppValue.string(" ");
+                }
+
+                case NOTHING: {
+                    return EppValue.NOTHING;
+                }
+
+                default: {
+                    throw new IllegalStateException("how did we even get here");
+                }
+            }
+        }
+
+        public EppValue convert(EppValue value) {
+            if (accepts(value)) {
+                return value;
+            }
+
+            switch (this) {
+                case INTEGER: {
+                    Double number = toNumber(value);
+
+                    if (number == null || Double.isNaN(number) || Math.abs(number) > LARGEST_EXACT) {
+                        return null;
+                    }
+
+                    return EppValue.number((double) number.longValue());
+                }
+
+                case DECIMAL: {
+                    Double number = toNumber(value);
+
+                    if (number == null) {
+                        return null;
+                    } else {
+                        return EppValue.number(number);
+                    }
+                }
+
+                case STRING: {
+                    if (value.isScalar()) {
+                        return EppValue.string(value.toString());
+                    } else {
+                        return null;
+                    }
+                }
+
+                case BOOLEAN: {
+                    String text;
+
+                    if (value.isString() || value.isNumber()) {
+                        text = value.toString().trim().toLowerCase(java.util.Locale.ROOT);
+                    } else {
+                        text = "";
+                    }
+
+                    if (text.equals("true") || (value.isNumber() && text.equals("1"))) {
+                        return EppValue.bool(true);
+                    }
+
+                    if (text.equals("false") || (value.isNumber() && text.equals("0"))) {
+                        return EppValue.bool(false);
+                    }
+
+                    return null;
+                }
+
+                case CHARACTER:
+
+                case NOTHING: {
+                    return null;
+                }
+
+                default: {
+                    throw new IllegalStateException("how did we even get here");
+                }
+            }
+        }
+
+        private static Double toNumber(EppValue value) {
+            if (value.isNumber()) {
+                return value.asNumber();
+            }
+
+            if (value.isBoolean()) {
+                if (value.asBoolean()) {
+                    return 1.0;
+                } else {
+                    return 0.0;
+                }
+            }
+
+            if (value.isString() && value.asString().trim().matches("-?\\d+(\\.\\d+)?")) {
+                return Double.parseDouble(value.asString().trim());
+            }
+
+            return null;
+        }
     }
 }

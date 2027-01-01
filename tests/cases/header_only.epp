@@ -1,0 +1,7 @@
+essay about Player:
+    header:
+        health equals 100.
+        speed equals 5.
+done.
+a p equals essay about Player.
+print p's health plus p's speed.

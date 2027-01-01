@@ -1,3 +1,4 @@
+cite grids.
 an array equals 2 by 2 grid.
 an array2 equals 2 by 2 grid of 1, 2, 3, and 4.
 an array3 equals 2 by 2 grid of 1s.
@@ -16,4 +17,4 @@ a screen equals 3 by 3 grid of 0s.
 
 screen set 1 by 1 to 5.
 
-print screen.
+print screen.

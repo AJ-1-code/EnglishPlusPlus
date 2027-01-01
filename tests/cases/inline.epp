@@ -1,0 +1,3 @@
+if true print 5, then x equals 4, then print x.
+if false print 1, then print 2. otherwise print 3, then print 4.
+if true then print "old then is fine".

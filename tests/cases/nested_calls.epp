@@ -1,0 +1,3 @@
+to sum use a, b give back a plus b.
+print sum sum 1, 2, 3.
+print sum 1, sum 2, 3.

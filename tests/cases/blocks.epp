@@ -1,0 +1,10 @@
+x equals 0.
+while x is less than 2 do
+    print "Hello".
+    x inc.
+done.
+if true do
+    if x is 2 do
+        print "nested".
+    done.
+done.

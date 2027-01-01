@@ -18,17 +18,26 @@ public class EppError extends RuntimeException {
         this.line = badToken.line;
         this.col = badToken.col;
         this.length = badToken.length();
-        this.sourceLine = (line >= 1 && line <= sourceLines.length) ? sourceLines[line - 1] : "";
+
+        {
+            if (line >= 1 && line <= sourceLines.length) {
+                this.sourceLine = sourceLines[line - 1];
+            } else {
+                this.sourceLine = "";
+            }
+        }
+
         this.suggestion = suggestion;
     }
 
-    // Say which file the error is in. Does nothing if that is already known (the innermost file wins).
     public EppError inFile(String name) {
-        if (sourceName == null && name != null) sourceName = name;
+        if (sourceName == null && name != null) {
+            sourceName = name;
+        }
+
         return this;
     }
 
-    // Add a line of background, like which library was being loaded.
     public EppError addContext(String note) {
         context.add(note);
         return this;
@@ -39,18 +48,30 @@ public class EppError extends RuntimeException {
     }
 
     public void printReport() {
-        System.err.println(errorType + " on line " + line + (sourceName != null ? " of " + sourceName : "") + ": " + getMessage());
+        // the nice error with the little ^ under it. my legit pride an joy of this error handdling. 
+        String where;
+
+        if (sourceName != null) {
+            where = " of " + sourceName;
+        } else {
+            where = "";
+        }
+
+        System.err.println(errorType + " on line " + line + where + ": " + getMessage());
+
         if (!sourceLine.isBlank()) {
             String prefix = "  " + line + " | ";
-            System.err.println(prefix + sourceLine);
 
-            // Build spaces + carets (^^^^) directly under the offending token
+            System.err.println(prefix + sourceLine);
             int pointerSpaces = prefix.length() + Math.max(0, col - 1);
+
             System.err.println(" ".repeat(pointerSpaces) + "^".repeat(length));
         }
+
         if (suggestion != null && !suggestion.isBlank()) {
             System.err.println("  Suggestion: " + suggestion);
         }
+
         for (String note : context) {
             System.err.println("  (" + note + ")");
         }

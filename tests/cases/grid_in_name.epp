@@ -1,0 +1,5 @@
+cite grids.
+board equals 2 by 2 grid of 1, 2, 3, 4.
+grid y equals 1.
+grid x equals 0.
+print board get grid y by grid x.

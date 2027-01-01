@@ -1,3 +1,4 @@
+cite grids.
 cite math.
 
 an angle equals 0.
@@ -78,11 +79,11 @@ while true do
             a rotated y equals pitch y.
 
             - Project the 3D point.
-            a screen x equals rotated x times scale over do rotated z plus distance. stop.
-            a screen y equals rotated y times scale over do rotated z plus distance. stop.
+            a screen x equals rotated x times scale over (rotated z plus distance).
+            a screen y equals rotated y times scale over (rotated z plus distance).
 
             a pixel x equals center x plus screen x.
-            a pixel y equals center y minus do screen y times 0.5. stop.
+            a pixel y equals center y minus (screen y times 0.5).
 
             a grid x equals round pixel x.
             a grid y equals round pixel y.
@@ -143,14 +144,14 @@ while true do
                 if depth is less than old depth then do
                     depth buffer set grid y by grid x to depth.
                     screen set grid y by grid x to shade.
-                stop
-            stop
+                done.
+            done.
 
             angle b equals angle b plus radian.
-        stop
+        done.
 
         angle equals angle plus radian.
-    stop
+    done.
 
     - Build the complete frame before printing.
     an output equals "".
@@ -161,13 +162,13 @@ while true do
 
         while col is less than width do
             a value equals screen get row by col.
-            output equals output plus do item value of shades. stop.
+            output equals output plus (item value of shades).
             col equals col plus 1.
-        stop
+        done.
 
         output equals output plus "\n".
         row equals row plus 1.
-    stop
+    done.
 
     - Display the frame.
     write output.
@@ -176,4 +177,4 @@ while true do
     yaw equals yaw plus 0.04.
     pitch equals pitch plus 0.025.
         roll equals roll plus 0.015.
-stop
+done.

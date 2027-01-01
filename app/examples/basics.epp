@@ -11,19 +11,19 @@ power test equals power test times 2 minus 1.
 print power test.
 try do
     max limit equals 3.
-stop
+done.
 catch the problem do
     print "Caught: " plus problem.
-stop
+done.
 try do
     a boom equals 1 over 0.
-stop
+done.
 catch do
     print "Caught division by zero safely.".
-stop
+done.
 else do
     print "never".
-stop
+done.
 try print 1.
 catch print 2.
 else print 3.
@@ -44,7 +44,7 @@ a test equals 0.
 while test is less than 1 do
     a dx equals 3.
     a dy equals 4.
-    a distance equals dx times dx plus do dy times dy. stop.
+    a distance equals dx times dx plus (dy times dy).
 
     print distance.
 
@@ -52,6 +52,6 @@ while test is less than 1 do
         print distance.
 
     test equals test plus 1.
-stop
+done.
 
-print 1 plus do 2 times 3. stop.
+print 1 plus (2 times 3).

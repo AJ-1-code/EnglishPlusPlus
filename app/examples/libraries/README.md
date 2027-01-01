@@ -730,7 +730,7 @@ cite math.
 
 to circle area use radius do
     give back round (pi times radius times radius).
-stop
+done.
 
 share circle area.
 ```
@@ -827,23 +827,23 @@ import epp.lib.Library;
 import epp.lib.TypeBuilder;
 import epp.value.EppValue;
 
-/**
- * A small 2D graphics library.
- *
- *   cite graphics.
- *
- *   a pic equals canvas using 200 and 120.
- *   pic's color equals "red".
- *   pic draw filled circle at 100 by 60 with radius 40.
- *   pic draw line from 0 by 0 to 199 by 119.
- *   pic save using "picture.png".
- *
- * It shows every layer of the library API: a function (rgb), a custom type with properties and methods
- * (canvas), and custom syntax (the "draw" sentences).
- */
+//
+// A small 2D graphics library.
+// human made code, ai was used in the structure of the writing cause idk html or whatever github uses. please dont hurt me
+//
+//   cite graphics.
+//
+//   a pic equals canvas using 200 and 120.
+//   pic's color equals "red".
+//   pic draw filled circle at 100 by 60 with radius 40.
+//   pic draw line from 0 by 0 to 199 by 119.
+//   pic save using "picture.png".
+//
+// It shows every layer of the library API: a function (rgb), a custom type with properties and methods
+// (canvas), and custom syntax (the "draw" sentences).
+//
 public class GraphicsLib extends EppLibrary {
 
-    // Step 1: the Java class behind the EPP type. It knows nothing about EPP.
 
     public static class Canvas {
         final BufferedImage image;
@@ -856,7 +856,7 @@ public class GraphicsLib extends EppLibrary {
             pen = image.createGraphics();
             pen.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-            pen.setColor(Color.WHITE);              // start with a white page
+            pen.setColor(Color.WHITE);
             pen.fillRect(0, 0, width, height);
             pen.setColor(color);
         }
@@ -893,7 +893,6 @@ public class GraphicsLib extends EppLibrary {
         }
     }
 
-    // Step 2: colors. Names like "red", or hex like "#ff8800".
 
     private static final Map<String, Color> NAMED = Map.ofEntries(
         Map.entry("black", Color.BLACK), Map.entry("white", Color.WHITE), Map.entry("red", Color.RED),
@@ -909,9 +908,7 @@ public class GraphicsLib extends EppLibrary {
 
         if (name.matches("#[0-9a-f]{6}")) return new Color(Integer.parseInt(name.substring(1), 16));
 
-        throw call.error("ValueError", "I don't know the color '" + text + "'.",
-            "Use a name like \"red\" (" + String.join(", ", NAMED.keySet().stream().sorted().toList())
-                + ") or hex like \"#ff8800\".");
+        throw call.error("ValueError", "I don't know the color '" + text + "'.", "Use a name like \"red\" (" + String.join(", ", NAMED.keySet().stream().sorted().toList()) + ") or hex like \"#ff8800\".");
     }
 
     private static String hex(Color color) {
@@ -936,7 +933,6 @@ public class GraphicsLib extends EppLibrary {
         return (int) size;
     }
 
-    // Step 3: describe the library.
 
     @Override
     public String id() {
@@ -946,16 +942,13 @@ public class GraphicsLib extends EppLibrary {
     @Override
     protected void register(Library lib) {
 
-        // A plain function: rgb using 255, 128, 0   ->   "#ff8000"
         lib.function("rgb", 3, c -> string(hex(new Color(channel(c, 0), channel(c, 1), channel(c, 2)))));
 
-        // The canvas type: a Java class, wrapped.
         TypeBuilder<Canvas> canvas = lib.type("canvas", Canvas.class)
-            .create(2, c -> new Canvas(canvasSize(c, 0), canvasSize(c, 1)))     // canvas using 200 and 120
+            .create(2, c -> new Canvas(canvasSize(c, 0), canvasSize(c, 1))) 
 
-            // properties:   pic's width   pic's color equals "red".
-            .numberProperty("width", cv -> cv.image.getWidth())                  // read-only
-            .numberProperty("height", cv -> cv.image.getHeight())                // read-only
+            .numberProperty("width", cv -> cv.image.getWidth()) 
+            .numberProperty("height", cv -> cv.image.getHeight()) 
             .numberProperty("thickness", cv -> cv.thickness, (cv, v) -> cv.thickness = (float) Math.max(0.5, v))
             .property("color", cv -> string(hex(cv.color)),
                 (cv, v, call) -> {
@@ -963,7 +956,6 @@ public class GraphicsLib extends EppLibrary {
                     cv.setColor(parseColor(v.asString(), call));
                 })
 
-            // methods:   pic segment using 0, 0, 50, 50.
             .method("background", 1, (cv, c) -> {
                 Color previous = cv.color;
                 cv.setColor(parseColor(c.string(0), c));
@@ -1006,18 +998,11 @@ public class GraphicsLib extends EppLibrary {
             })
             .display(cv -> "canvas " + cv.image.getWidth() + " by " + cv.image.getHeight());
 
-        // Step 4: custom syntax. "draw" becomes a sentence you can write after a canvas:
-        //
-        //   pic draw circle at 50 by 50 with radius 20.
-        //   pic draw filled rectangle from 10 by 10 to 60 by 40.
-        //   pic draw line from 0 by 0 to 100 by 100.
-        //   pic draw text "Hello" at 10 by 20.
-
         lib.verb("draw", (target, p) -> {
             boolean filled = p.acceptWord("filled");
 
             if (p.acceptWord("line")) {
-                Expr[] a = corners(p);                          // from x by y to x by y
+                Expr[] a = corners(p); 
                 return ctx -> canvasOf(ctx, target).line(num(ctx, a[0]), num(ctx, a[1]), num(ctx, a[2]), num(ctx, a[3]));
             }
 
@@ -1035,7 +1020,7 @@ public class GraphicsLib extends EppLibrary {
                 p.expectWord("by");
                 Expr y = p.expression();
                 p.expectWord("with");
-                p.acceptWord("radius");                         // the word "radius" is optional
+                p.acceptWord("radius"); 
                 Expr radius = p.expression();
                 return ctx -> canvasOf(ctx, target).circle(num(ctx, x), num(ctx, y), num(ctx, radius), filled);
             }
@@ -1057,7 +1042,6 @@ public class GraphicsLib extends EppLibrary {
         });
     }
 
-    /** "from X by Y to X by Y" as four expressions. */
     private static Expr[] corners(epp.lib.ParserApi p) {
         p.expectWord("from");
         Expr x1 = p.expression();

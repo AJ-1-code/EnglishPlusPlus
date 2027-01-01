@@ -1,0 +1,11 @@
+to sum use a, b do
+    give back a plus b.
+done.
+to dance print "left foot right stomp", then print "right foot left stomp", then print "cha cha real smooth".
+to say hello print "hi".
+result equals sum 5, 10.
+print result.
+dance.
+say hello.
+print sum 1, 2 all times 3.
+print sum using 1 and 2.

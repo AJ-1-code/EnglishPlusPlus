@@ -1,0 +1,46 @@
+
+{
+  "editor.tokenColorCustomizations": {
+    "textMateRules": [
+      {
+        "scope": "variable.other.epp",
+        "settings": {
+          "foreground": "#C6A0F6"
+        }
+      },
+      {
+        "scope": "constant.numeric.epp",
+        "settings": {
+          "foreground": "#A6DA95"
+        }
+      },
+      {
+        "scope": [
+          "keyword.other.epp",
+          "keyword.control.epp"
+        ],
+        "settings": {
+          "foreground": "#7DC4E4"
+        }
+      },
+      {
+        "scope": "keyword.operator.epp",
+        "settings": {
+          "foreground": "#CAD3F5"
+        }
+      },
+      {
+        "scope": "punctuation.terminator.epp",
+        "settings": {
+          "foreground": "#CAD3F5"
+        }
+      },
+      {
+        "scope": "comment.line.epp",
+        "settings": {
+          "foreground": "#8087A2"
+        }
+      }
+    ]
+  }
+}

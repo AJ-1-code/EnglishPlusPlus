@@ -1,0 +1,8 @@
+essay about Temporary Object:
+    closing:
+        print "Object closed".
+done.
+a t equals essay about Temporary Object.
+print "before".
+close t.
+print "after".

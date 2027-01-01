@@ -1,5 +1,6 @@
 - Dialects change the words EPP understands. The standard words still work.
 set dialect to pirate.
+cite lists.
 
 aye gold be 10.
 aye silver be 5.

@@ -1,0 +1,19 @@
+cite lists.
+x equals list of 1, 2, and 3.
+y equals x.
+y add 4.
+print x.
+print y.
+print x plus 1.
+print x times x.
+print x sum.
+print x average.
+print x largest.
+print x smallest.
+print x product.
+x remove item 0.
+x insert 9 at 0.
+print x.
+print length of x.
+if x contains 9 print "has 9".
+print item 1 of x.
