@@ -1,5 +1,3 @@
-# English++
-
 <div align="center">
 
 <img src="icons/epp.ico" alt="English++ Logo" width="180">
